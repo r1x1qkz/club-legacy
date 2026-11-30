@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2d">
+<title>CLUB LEGACY — прототип</title>
+<style>
+:root{--bg:#0b1423;--panel:#142238;--panel2:#1a2c45;--line:#263c59;--text:#f4f7fb;--muted:#91a4bd;--green:#72e0a1;--gold:#ffd477;--red:#ff8181;--blue:#79b9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#203a5b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
+.app{max-width:1180px;margin:auto;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#8af0b4,#1e9d72);display:grid;place-items:center;color:#09251b;font-weight:1000;font-size:20px;box-shadow:0 8px 24px #31bd8050}
+.brand b{letter-spacing:1.6px;font-size:16px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px}
+.topright{display:flex;align-items:center;gap:10px}.season{color:var(--muted);font-size:13px}.pill{background:#1b304a;border:1px solid var(--line);padding:9px 13px;border-radius:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:18px}
+.sidebar,.panel{background:linear-gradient(160deg,#172941,#111f33);border:1px solid var(--line);border-radius:20px;box-shadow:0 15px 40px #0002}
+.sidebar{padding:14px;height:max-content;position:sticky;top:15px}.club-mini{padding:12px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:10px;display:flex;align-items:center;gap:10px}.crest{width:42px;height:46px;clip-path:polygon(0 0,100% 0,90% 75%,50% 100%,10% 75%);display:grid;place-items:center;font-size:22px;font-weight:900;color:#082017;background:linear-gradient(145deg,#8af0b4,#28a979)}
+.club-mini b{display:block}.club-mini small{color:var(--muted)}
+.nav{display:grid;gap:5px}.nav button{background:transparent;text-align:left;padding:12px;border-radius:12px;color:#b8c7d9;display:flex;gap:11px;align-items:center}.nav button.active,.nav button:hover{background:#233b58;color:white}.nav span{width:20px;text-align:center}
+main{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:3px 0 18px}.welcome h1{font-size:27px;margin:0 0 4px;letter-spacing:-.7px}.welcome p{color:var(--muted);margin:0}.tag{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.stat label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.stat strong{font-size:22px}.stat em{font-style:normal;color:var(--green);font-size:11px;margin-left:5px}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.panel{padding:18px;margin-bottom:14px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}
+.match{background:linear-gradient(120deg,#1d3d50,#1a2b44);border:1px solid #31546b;border-radius:16px;padding:17px;margin-bottom:13px}.matchtop{display:flex;justify-content:space-between;color:#b5c8d8;font-size:12px}.versus{display:flex;align-items:center;justify-content:space-around;text-align:center;padding:17px 0}.team{font-weight:800}.team .bigcrest{width:54px;height:58px;margin:0 auto 8px;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,90% 75%,50% 100%,10% 75%);font-size:25px;background:#78e1a4;color:#082017}.team.away .bigcrest{background:#f0b968;color:#35210a}.vs{font-weight:900;color:#9eb0c5;font-size:13px}.btn{background:var(--green);color:#082218;padding:11px 16px;border-radius:12px;font-weight:900;box-shadow:0 7px 20px #54d79425}.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}.btn.secondary{background:#263e5b;color:#eaf2fa;box-shadow:none;border:1px solid #385473}.btn.full{width:100%}
+.rowitem{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #263951}.rowitem:last-child{border:0}.rowleft{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:11px;background:#284361;display:grid;place-items:center;font-weight:900;color:#c9e6ff}.rating{background:#254b43;color:#8ef0b5;padding:5px 8px;border-radius:8px;font-weight:900;font-size:12px}
+.bar{height:7px;background:#273c56;border-radius:20px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4cc98d,#a5f2be);border-radius:20px}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table th{text-align:left;color:var(--muted);font-weight:600;padding:9px 7px;border-bottom:1px solid var(--line)}.table td{padding:11px 7px;border-bottom:1px solid #22354d}.table tr:last-child td{border:0}.pos{color:var(--green);font-weight:900}
+.page{display:none}.page.active{display:block}
+.actiongrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.action{padding:14px;background:#1a2e47;border:1px solid #2a4260;border-radius:14px;text-align:left}.action b{display:block;margin:7px 0 3px}.action small{color:var(--muted)}
+.playerlist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.player{padding:13px;background:#1a2d46;border:1px solid #2a4260;border-radius:14px}.playerhead{display:flex;justify-content:space-between;align-items:center}.playername{font-weight:800}.playerpos{color:var(--muted);font-size:12px}.playerstats{display:flex;gap:12px;color:#b9c9d9;font-size:12px;margin-top:10px}.playerstats b{color:white}
+.notice{padding:12px 14px;border:1px solid #3a5b48;background:#1c3a34;border-radius:13px;color:#b8f1d0;font-size:13px;margin-top:12px}
+.empty{text-align:center;padding:38px 15px;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:#050b14d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.overlay.show{display:flex}.modal{width:min(440px,100%);background:#172941;border:1px solid #3a5473;border-radius:22px;padding:24px;box-shadow:0 25px 80px #0008}.modal h2{margin:0 0 6px}.modal p{color:var(--muted);margin:0 0 18px;font-size:13px}.field{margin:13px 0}.field label{display:block;font-size:12px;color:#b6c7d9;margin-bottom:6px}.field input{width:100%;background:#0e1b2c;color:white;border:1px solid #38516e;border-radius:11px;padding:12px;outline:none}.colors{display:flex;gap:10px}.swatch{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.swatch.selected{outline:2px solid white;outline-offset:3px}.modalactions{display:flex;gap:9px;margin-top:18px}.modalactions button{flex:1}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e2fff0;color:#092319;padding:11px 17px;border-radius:12px;font-weight:800;display:none;z-index:9;box-shadow:0 10px 30px #0005}
+@media(max-width:800px){.app{padding:13px}.layout{grid-template-columns:1fr}.sidebar{position:static;padding:9px}.club-mini{display:none}.nav{grid-template-columns:repeat(4,1fr)}.nav button{justify-content:center;padding:10px 4px;font-size:11px;display:flex;flex-direction:column;gap:3px}.nav span{font-size:17px}.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.welcome h1{font-size:23px}.season{display:none}}
+@media(max-width:440px){.playerlist{grid-template-columns:1fr}.actiongrid{grid-template-columns:1fr}.stat strong{font-size:19px}.panel{padding:14px}.topright .pill{font-size:12px;padding:8px}}
+
+.pitch{height:245px;position:relative;overflow:hidden;border:2px solid #d5f3d9;border-radius:12px;background:repeating-linear-gradient(90deg,#287d52 0,#287d52 10%,#2d8959 10%,#2d8959 20%);margin:10px 0 14px}
+.pitch:before{content:"";position:absolute;inset:0 50%;border-left:2px solid #d5f3d9}
+.pitch-line{position:absolute;inset:8px;border:1px solid #d5f3d9;border-radius:5px}
+.pitch-circle{position:absolute;width:72px;height:72px;border:1px solid #d5f3d9;border-radius:50%;left:calc(50% - 36px);top:calc(50% - 36px)}
+.pitch-box{position:absolute;width:17%;height:44%;top:28%;border:1px solid #d5f3d9}.pitch-box.left{left:8px;border-left:0}.pitch-box.right{right:8px;border-right:0}
+.pitch-player{position:absolute;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#baf4d1;color:#0b3523;border:2px solid white;font-size:10px;font-weight:900;box-shadow:0 2px 6px #0005;z-index:2;animation:playerMove 3s ease-in-out infinite alternate}
+.pitch-player.opponent{background:#ffcf86;color:#4a2600}
+.p1{left:19%;top:20%}.p2{left:29%;top:65%;animation-delay:.4s}.p3{left:39%;top:39%;animation-delay:.8s}.p4{left:12%;top:53%;animation-delay:1.2s}.p5{left:46%;top:75%;animation-delay:1.6s}
+.o1{right:19%;top:20%}.o2{right:29%;top:65%;animation-delay:.5s}.o3{right:39%;top:39%;animation-delay:.9s}.o4{right:12%;top:53%;animation-delay:1.3s}.o5{right:46%;top:75%;animation-delay:1.7s}
+.ball{position:absolute;left:48%;top:48%;font-size:20px;z-index:3;animation:ballMove 2.8s ease-in-out infinite alternate}
+@keyframes playerMove{from{transform:translate(0,0)}to{transform:translate(9px,-7px)}}
+@keyframes ballMove{0%{left:45%;top:45%}30%{left:68%;top:30%}60%{left:52%;top:70%}100%{left:25%;top:42%}}
+.scoreline{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px}.scoreline b{font-size:28px;color:var(--green)}.commentary{margin:14px 0;padding:12px;background:#0e1b2b;border:1px solid var(--line);border-radius:12px;min-height:54px;color:#c5d5e5;font-size:13px}
+@media(max-width:440px){.pitch{height:205px}.scoreline{gap:7px;font-size:11px}}
+
+
+select{font:inherit}
+#page-stadium .rowitem>div:last-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#page-stadium .rowitem .btn{padding:8px 11px;font-size:12px}
+.tactic-player{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #263951;font-size:13px}
+.tactic-player:last-child{border:0}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="logo">CL</div><div><b>CLUB LEGACY</b><small>BUILD YOUR FOOTBALL EMPIRE</small></div></div>
+  <div class="topright"><span class="season" id="seasonLabel">СЕЗОН 1 · 2026/27</span><div class="pill">🪙 <span id="topMoney">250 000</span> ₽</div></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="club-mini"><div class="crest" id="sideCrest">Л</div><div><b id="sideClub">Легаси ФК</b><small>Любительская лига</small></div></div>
+  <nav class="nav">
+    <button class="active" data-page="home"><span>🏠</span>Главная</button>
+    <button data-page="squad"><span>👥</span>Состав</button>
+    <button data-page="league"><span>🏆</span>Лига</button>
+    <button data-page="transfers"><span>🔄</span>Трансферы</button>
+    <button data-page="finance"><span>💰</span>Финансы</button>
+    <button data-page="tactics"><span>📋</span>Тактика</button>
+    <button data-page="stadium"><span>🏟️</span>Стадион</button>
+    <button data-page="league"><span>🏆</span>Лига</button>
+    <button data-page="club"><span>🏟️</span>Клуб</button>
+  </nav>
+</aside>
+<main>
+<section class="page active" id="page-home">
+  <div class="welcome"><div><div class="tag">ТВОЯ КАРЬЕРА НАЧИНАЕТСЯ</div><h1 id="welcomeTitle">Добро пожаловать в клуб!</h1><p>Построй команду, которая оставит след в истории.</p></div><button class="btn secondary" onclick="openClubModal()">⚙ Настроить</button></div>
+  <div class="grid">
+    <div class="stat"><label>БАЛАНС КЛУБА</label><strong id="statMoney">250 000 ₽</strong><em>● стабильно</em></div>
+    <div class="stat"><label>МЕСТО В ЛИГЕ</label><strong>7 <span class="muted">/ 12</span></strong></div>
+    <div class="stat"><label>СИЛА СОСТАВА</label><strong id="teamPower">62</strong><em>+2 за месяц</em></div>
+    <div class="stat"><label>БОЛЕЛЬЩИКИ</label><strong id="fans">1 240</strong><em>+4%</em></div>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="panel">
+        <div class="panelhead"><h2>Следующий матч</h2><span class="muted small">ТУР 8 · ЧЕРЕЗ 2 ЧАСА</span></div>
+        <div class="match">
+          <div class="matchtop"><span>🏆 Любительская лига</span><span>🏟️ Домашний матч</span></div>
+          <div class="versus">
+            <div class="team"><div class="bigcrest" id="homeMatchCrest">Л</div><span id="homeMatchName">Легаси ФК</span></div>
+            <div class="vs">VS</div>
+            <div class="team away"><div class="bigcrest">⚡</div><span>Шторм Юнайтед</span></div>
+          </div>
+          <button class="btn full" onclick="playMatch()">▶ Провести матч</button>
+        </div>
+        <div class="panelhead"><h2>Быстрые действия</h2></div>
+        <div class="actiongrid">
+          <button class="action" onclick="go('squad')">👥<b>Состав</b><small>Игроки и тактика</small></button>
+          <button class="action" onclick="train()">⚽<b>Тренировка</b><small>Развивай команду</small></button>
+          <button class="action" onclick="go('finance')">📊<b>Финансы</b><small>Доходы и расходы</small></button>
+        </div>
+      </div>
+      <div class="panel"><div class="panelhead"><h2>Последние новости</h2><span class="muted small">КЛУБНЫЙ ЖУРНАЛ</span></div>
+        <div class="rowitem"><div class="rowleft"><div class="avatar">📰</div><div><b>Новый сезон стартовал</b><div class="muted small">Твоя команда готовится к борьбе за повышение</div></div></div><span class="muted small">Сегодня</span></div>
+        <div class="rowitem"><div class="rowleft"><div class="avatar">👟</div><div><b>Тренер ждёт решений</b><div class="muted small">Проведи тренировку перед следующим матчем</div></div></div><span class="muted small">Вчера</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel"><div class="panelhead"><h2>Турнирная таблица</h2><span class="muted small">ТОП-5</span></div>
+        <table class="table"><thead><tr><th>#</th><th>Клуб</th><th>О</th></tr></thead><tbody>
+        <tr><td>1</td><td>Атлетик Сити</td><td>19</td></tr><tr><td>2</td><td>Север</td><td>17</td></tr><tr><td>3</td><td>Вектор</td><td>15</td></tr><tr><td>4</td><td>Реал Порт</td><td>14</td></tr><tr><td>5</td><td>Олимп</td><td>13</td></tr><tr><td class="pos">7</td><td><b id="tableClub">Легаси ФК</b></td><td>10</td></tr>
+        </tbody></table>
+      </div>
+      <div class="panel"><div class="panelhead"><h2>Состояние клуба</h2></div>
+        <div class="rowitem"><div><b>Мораль команды</b><div class="bar" style="width:190px"><i style="width:78%"></i></div></div><b style="color:var(--green)">78%</b></div>
+        <div class="rowitem"><div><b>Физическая форма</b><div class="bar" style="width:190px"><i style="width:86%"></i></div></div><b style="color:var(--green)">86%</b></div>
+        <div class="rowitem"><div><b>Стадион</b><div class="muted small">Вместимость: 2 000 мест</div></div><b>Уровень 1</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="page" id="page-squad">
+ <div class="welcome"><div><div class="tag">КОМАНДА</div><h1>Состав клуба</h1><p>Твои футболисты — фундамент будущих побед.</p></div><span class="pill">11 игроков</span></div>
+ <div class="panel"><div class="panelhead"><h2>Основной состав</h2><span class="muted small">РЕЙТИНГ · ПОЗИЦИЯ · ВОЗРАСТ</span></div><div class="playerlist" id="players"></div></div>
+</section>
+<section class="page" id="page-league">
+ <div class="welcome"><div><div class="tag">СОРЕВНОВАНИЯ</div><h1>Любительская лига</h1><p>Каждый матч приближает тебя к повышению.</p></div></div>
+ <div class="panel"><div class="panelhead"><h2>Турнирная таблица</h2><span class="muted small">СЕЗОН 2026/27</span></div>
+ <table class="table"><thead><tr><th>Место</th><th>Клуб</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>О</th></tr></thead><tbody id="leagueRows"></tbody></table><button class="btn secondary full" style="margin-top:15px" onclick="nextSeason()">⏭ Завершить сезон и начать следующий</button></div>
+</section>
+<section class="page" id="page-finance">
+ <div class="welcome"><div><div class="tag">ЭКОНОМИКА</div><h1>Финансы клуба</h1><p>Следи за бюджетом — сильная команда требует вложений.</p></div></div>
+ <div class="grid"><div class="stat"><label>ТЕКУЩИЙ БАЛАНС</label><strong id="financeMoney">250 000 ₽</strong></div><div class="stat"><label>ДОХОД ЗА МЕСЯЦ</label><strong>+85 000 ₽</strong></div><div class="stat"><label>РАСХОДЫ ЗА МЕСЯЦ</label><strong>−62 000 ₽</strong></div><div class="stat"><label>ЧИСТАЯ ПРИБЫЛЬ</label><strong style="color:var(--green)">+23 000 ₽</strong></div></div>
+ <div class="panel"><div class="panelhead"><h2>Последние операции</h2><span class="muted small">ИГРОВОЙ СЧЁТ</span></div>
+ <div class="rowitem"><div class="rowleft"><div class="avatar">🎟️</div><div><b>Продажа билетов</b><div class="muted small">Домашний матч · 340 зрителей</div></div></div><b style="color:var(--green)">+18 000 ₽</b></div>
+ <div class="rowitem"><div class="rowleft"><div class="avatar">🤝</div><div><b>Спонсорский контракт</b><div class="muted small">Ежемесячная выплата</div></div></div><b style="color:var(--green)">+45 000 ₽</b></div>
+ <div class="rowitem"><div class="rowleft"><div class="avatar">⚽</div><div><b>Зарплаты футболистов</b><div class="muted small">Основной состав</div></div></div><b style="color:var(--red)">−32 000 ₽</b></div>
+ <div class="rowitem"><div class="rowleft"><div class="avatar">🏟️</div><div><b>Обслуживание стадиона</b><div class="muted small">Коммунальные расходы</div></div></div><b style="color:var(--red)">−12 000 ₽</b></div></div>
+</section>
+<section class="page" id="page-club">
+ <div class="welcome"><div><div class="tag">ТВОЯ ОРГАНИЗАЦИЯ</div><h1>Управление клубом</h1><p>Создай собственную футбольную историю.</p></div><button class="btn" onclick="openClubModal()">Изменить клуб</button></div>
+ <div class="panel"><div style="display:flex;align-items:center;gap:18px"><div class="crest" style="width:72px;height:80px;font-size:32px" id="largeCrest">Л</div><div><h2 id="clubPageName" style="font-size:22px">Легаси ФК</h2><div class="muted">Основан в 2026 году · Любительская лига</div></div></div><div class="notice">💡 Совет: начни с тренировок и стабильных результатов. После повышения в дивизионе откроются новые источники дохода.</div></div>
+ <div class="panel"><div class="panelhead"><h2>Развитие инфраструктуры</h2><span class="muted small">СКОРО В ИГРЕ</span></div><div class="actiongrid"><div class="action">🏟️<b>Стадион</b><small>Вместимость и комфорт</small></div><div class="action">🎓<b>Академия</b><small>Будущие звёзды клуба</small></div><div class="action">🏋️<b>Тренировочная база</b><small>Рост характеристик</small></div></div></div>
+</section>
+
+<section class="page" id="page-transfers">
+ <div class="welcome"><div><div class="tag">ТРАНСФЕРНЫЙ ЦЕНТР</div><h1>Рынок игроков</h1><p>Усиливай состав, находи таланты и строй команду мечты.</p></div><span class="pill">🪙 <span id="marketMoney">250 000</span> ₽</span></div>
+ <div class="panel"><div class="panelhead"><h2>Доступные футболисты</h2><span class="muted small">ОБНОВЛЯЕТСЯ КАЖДЫЙ СЕЗОН</span></div><div id="marketPlayers" class="playerlist"></div></div>
+ <div class="notice">💡 Совет менеджера: молодой игрок может стоить дороже, но у него выше потенциал роста. Не трать весь бюджет на одного футболиста.</div>
+</section>
+
+<section class="page" id="page-tactics">
+ <div class="welcome"><div><div class="tag">ТРЕНЕРСКИЙ ШТАБ</div><h1>Тактика и состав</h1><p>Подбери схему под сильные стороны своей команды.</p></div><span class="pill">⚽ <span id="tacticPower">62</span> сила</span></div>
+ <div class="cols">
+  <div class="panel">
+   <div class="panelhead"><h2>Тактическая схема</h2><span class="muted small">ВЛИЯЕТ НА СИМУЛЯЦИЮ</span></div>
+   <div class="field"><label>РАССТАНОВКА</label><select id="formationSelect" onchange="setFormation(this.value)" style="width:100%;padding:12px;border-radius:10px;background:#0e1b2c;color:white;border:1px solid #38516e">
+    <option value="4-3-3">4-3-3 · Атакующая</option><option value="4-4-2">4-4-2 · Сбалансированная</option><option value="4-2-3-1">4-2-3-1 · Контроль центра</option><option value="5-3-2">5-3-2 · Оборонительная</option>
+   </select></div>
+   <div class="field"><label>СТИЛЬ ИГРЫ</label><select id="styleSelect" onchange="setStyle(this.value)" style="width:100%;padding:12px;border-radius:10px;background:#0e1b2c;color:white;border:1px solid #38516e">
+    <option value="balanced">Сбалансированный</option><option value="press">Высокий прессинг</option><option value="possession">Контроль мяча</option><option value="counter">Контратаки</option>
+   </select></div>
+   <div class="field"><label>ИНТЕНСИВНОСТЬ</label><select id="tempoSelect" onchange="setTempo(this.value)" style="width:100%;padding:12px;border-radius:10px;background:#0e1b2c;color:white;border:1px solid #38516e">
+    <option value="normal">Обычная</option><option value="high">Высокая</option><option value="low">Экономия сил</option>
+   </select></div>
+   <div class="notice" id="tacticHint">Сбалансированная тактика подходит для начала карьеры.</div>
+  </div>
+  <div class="panel">
+   <div class="panelhead"><h2>Основной состав</h2><span class="muted small">11 ИГРОКОВ</span></div>
+   <div id="startingEleven"></div>
+  </div>
+ </div>
+</section>
+<section class="page" id="page-stadium">
+ <div class="welcome"><div><div class="tag">ДОМАШНЯЯ АРЕНА</div><h1>Стадион клуба</h1><p>Улучшай арену, увеличивай посещаемость и доходы.</p></div><span class="pill">👥 <span id="stadiumCapacity">2 000</span></span></div>
+ <div class="panel">
+  <div class="panelhead"><h2 id="stadiumName">Стадион «Легаси»</h2><span class="tag">УРОВЕНЬ <span id="stadiumLevel">1</span></span></div>
+  <div class="pitch" style="height:150px;display:grid;place-items:center;font-size:48px">🏟️</div>
+  <div class="grid">
+   <div class="stat"><label>ВМЕСТИМОСТЬ</label><strong id="capacityStat">2 000</strong></div>
+   <div class="stat"><label>ПОСЕЩАЕМОСТЬ</label><strong id="attendanceStat">1 240</strong></div>
+   <div class="stat"><label>ЦЕНА БИЛЕТА</label><strong id="ticketStat">250 ₽</strong></div>
+   <div class="stat"><label>ДОХОД ЗА МАТЧ</label><strong id="gateStat">310 000 ₽</strong></div>
+  </div>
+  <div class="panelhead"><h2>Улучшения</h2><span class="muted small">ОДНОРАЗОВЫЕ ВЛОЖЕНИЯ</span></div>
+  <div class="rowitem"><div class="rowleft"><div class="avatar">💺</div><div><b>Дополнительная трибуна</b><div class="muted small">+500 мест к вместимости</div></div></div><div><b>80 000 ₽</b><button class="btn" onclick="upgradeStadium('seats')">Улучшить</button></div></div>
+  <div class="rowitem"><div class="rowleft"><div class="avatar">🌱</div><div><b>Качественный газон</b><div class="muted small">Небольшой бонус домашнему матчу</div></div></div><div><b>45 000 ₽</b><button class="btn" onclick="upgradeStadium('pitch')">Улучшить</button></div></div>
+  <div class="rowitem"><div class="rowleft"><div class="avatar">💡</div><div><b>Современное освещение</b><div class="muted small">Повышает привлекательность арены</div></div></div><div><b>60 000 ₽</b><button class="btn" onclick="upgradeStadium('lights')">Улучшить</button></div></div>
+ </div>
+</section>
+<section class="page" id="page-league">
+ <div class="welcome"><div><div class="tag">ТУРНИРНАЯ СИСТЕМА</div><h1>Чемпионат</h1><p>Следи за результатами и борьбой за повышение.</p></div><span class="pill">🏆 Дивизион <span id="divisionNumber">4</span></span></div>
+ <div class="panel"><div class="panelhead"><h2>Турнирная таблица</h2><span class="muted small">СЕЗОН <span id="leagueSeason">1</span></span></div>
+  <div style="overflow-x:auto"><table class="table"><thead><tr><th>#</th><th>Клуб</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>О</th></tr></thead><tbody id="leagueFullRows"></tbody></table></div>
+ </div>
+ <div class="panel"><div class="panelhead"><h2>Ближайшие матчи</h2><span class="muted small">КАЛЕНДАРЬ</span></div><div id="fixturesList"></div></div>
+</section>
+</main>
+</div>
+</div>
+<div class="overlay" id="clubModal"><div class="modal"><h2>Создай свою легенду</h2><p>Настрой название и цвета клуба. Это можно изменить позже.</p>
+ <div class="field"><label>НАЗВАНИЕ КЛУБА</label><input id="clubInput" maxlength="22" value="Легаси ФК" placeholder="Например, Север Юнайтед"></div>
+ <div class="field"><label>ЦВЕТ ЭМБЛЕМЫ</label><div class="colors"><button class="swatch selected" data-color="#78e1a4" style="background:#78e1a4"></button><button class="swatch" data-color="#79b9ff" style="background:#79b9ff"></button><button class="swatch" data-color="#f0b968" style="background:#f0b968"></button><button class="swatch" data-color="#c59cff" style="background:#c59cff"></button><button class="swatch" data-color="#ff8585" style="background:#ff8585"></button></div></div>
+ <div class="modalactions"><button class="btn secondary" onclick="closeClubModal()">Отмена</button><button class="btn" onclick="saveClub()">Сохранить</button></div></div></div>
+
+<div class="overlay" id="matchModal"><div class="modal" style="width:min(650px,100%)">
+ <div class="panelhead"><div><div class="tag">LIVE MATCH ENGINE</div><h2 style="margin-top:5px">Матч в прямом эфире</h2></div><span class="pill" id="matchClock">00:00</span></div>
+ <div class="pitch" id="pitch"><canvas id="matchCanvas" aria-label="Анимированное футбольное поле"></canvas></div>
+ <div class="scoreline"><b id="scoreHome">0</b><span id="scoreHomeName">Легаси ФК</span><span class="muted">—</span><span id="scoreAwayName">Шторм Юнайтед</span><b id="scoreAway">0</b></div>
+ <div class="commentary" id="commentary">Команды выходят на поле. Судья готов дать стартовый свисток...</div>
+ <button class="btn full" id="matchClose" style="display:none" onclick="closeMatch()">Вернуться в клуб</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const defaultPlayers=[
+ ["Артём Волков","ВРТ",24,67,82],["Максим Орлов","ЗАЩ",27,64,78],["Илья Соколов","ЗАЩ",22,66,85],["Денис Климов","ЗАЩ",25,63,76],["Егор Миронов","ЗАЩ",21,65,88],["Никита Павлов","ПЗ",23,68,86],["Роман Беляев","ПЗ",28,62,72],["Кирилл Фомин","ПЗ",20,64,90],["Данил Егоров","НАП",26,69,80],["Матвей Кузнецов","НАП",23,66,87],["Лев Андреев","НАП",19,66,92]
+];
+let state={club:"Легаси ФК",color:"#78e1a4",money:250000,power:62,fans:1240,trained:false,played:false,players:defaultPlayers.map(x=>[...x]),formation:"4-3-3",playStyle:"balanced",tempo:"normal",stadium:{level:1,capacity:2000,ticket:250,pitch:false,lights:false},division:4,season:1,leaguePlayed:0};
+try{const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse(localStorage.getItem("clubLegacySaveV3"));if(saved)state={...state,...saved};if(!state.stadium)state.stadium={level:1,capacity:2000,ticket:250,pitch:false,lights:false}}catch(e){}
+function fmt(n){return Math.round(n).toLocaleString("ru-RU")}
+function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render()}
+function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
+function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
+function render(){
+ document.getElementById("sideClub").textContent=state.club;document.getElementById("welcomeTitle").textContent=state.club+" — вперёд к вершине!";document.getElementById("homeMatchName").textContent=state.club;document.getElementById("tableClub").textContent=state.club;document.getElementById("clubPageName").textContent=state.club;
+ ["topMoney","statMoney","financeMoney"].forEach(id=>document.getElementById(id).textContent=fmt(state.money)+(id==="topMoney"?"":" ₽"));
+ document.getElementById("teamPower").textContent=state.power;document.getElementById("fans").textContent=fmt(state.fans);paintCrests();
+ if(document.getElementById("tacticPower")){document.getElementById("tacticPower").textContent=state.power;document.getElementById("formationSelect").value=state.formation;document.getElementById("styleSelect").value=state.playStyle;document.getElementById("tempoSelect").value=state.tempo;renderStartingEleven();renderStadium();renderLeaguePage()}
+ document.getElementById("players").innerHTML=state.players.map(p=>`<div class="player"><div class="playerhead"><div><div class="playername">${p[0]}</div><div class="playerpos">${p[1]} · ${p[2]} лет</div></div><div class="rating">${p[3]}</div></div><div class="bar"><i style="width:${p[4]}%"></i></div><div class="playerstats"><span>Потенциал <b>${p[4]}</b></span><span>Зарплата <b>${fmt(2200+ p[3]*65)} ₽</b></span></div></div>`).join("");
+ const rows=[["Атлетик Сити",19],["Север",17],["Вектор",15],["Реал Порт",14],["Олимп",13],[state.club,state.played?13:10],["Шторм Юнайтед",9],["Динамо Парк",8],["Маяк",7],["Спарта",6],["Торпедо",5],["Рубин-Сити",3]];
+ document.getElementById("leagueRows").innerHTML=rows.sort((a,b)=>b[1]-a[1]).map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]===state.club?"<b>"+r[0]+"</b>":r[0]}</td><td>${7+(state.played?1:0)}</td><td>${3+(state.played?1:0)}</td><td>${1}</td><td>${3}</td><td><b>${r[1]+(state.played&&r[0]===state.club?3:0)}</b></td></tr>`).join("");
+}
+function go(page){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById("page-"+page).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2300)}
+function openClubModal(){document.getElementById("clubInput").value=state.club;document.getElementById("clubModal").classList.add("show")}
+function closeClubModal(){document.getElementById("clubModal").classList.remove("show")}
+document.querySelectorAll(".swatch").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".swatch").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.color=b.dataset.color}));
+function saveClub(){let n=document.getElementById("clubInput").value.trim();if(!n){toast("Введи название клуба");return}state.club=n;closeClubModal();persist();toast("Клуб обновлён!")}
+function train(){if(state.trained){toast("Команда уже тренировалась сегодня");return}state.trained=true;state.power+=1;state.players.forEach(p=>{p[3]=Math.min(99,p[3]+(Math.random()>.65?1:0))});state.money-=3500;persist();toast("Тренировка завершена! Сила команды +1")}
+const market=[
+ ["Тимур Громов","НАП",19,68,91,78000],["Алексей Баринов","ЗАЩ",21,66,88,62000],
+ ["Марк Лебедев","ПЗ",20,67,93,89000],["Сергей Данилов","ВРТ",25,70,78,54000],
+ ["Павел Руденко","НАП",27,72,80,105000],["Ярослав Котов","ЗАЩ",18,61,94,46000]
+];
+function renderMarket(){
+ document.getElementById("marketMoney").textContent=fmt(state.money);
+ document.getElementById("marketPlayers").innerHTML=market.map((p,i)=>`<div class="player"><div class="playerhead"><div><div class="playername">${p[0]}</div><div class="playerpos">${p[1]} · ${p[2]} лет</div></div><div class="rating">${p[3]}</div></div><div class="bar"><i style="width:${p[4]}%"></i></div><div class="playerstats"><span>Потенциал <b>${p[4]}</b></span><span>Цена <b>${fmt(p[5])} ₽</b></span></div><button class="btn full" style="margin-top:12px" onclick="buyPlayer(${i})">Подписать игрока</button></div>`).join("");
+}
+function buyPlayer(i){
+ const p=market[i];if(state.players.length>=18){toast("В составе уже 18 игроков — сначала освободи место");return}
+ if(state.money<p[5]){toast("Недостаточно средств для трансфера");return}
+ state.money-=p[5];state.players.push([...p.slice(0,5)]);state.power=Math.min(99,Math.round(state.players.reduce((s,x)=>s+x[3],0)/state.players.length));market.splice(i,1);persist();renderMarket();toast(p[0]+" подписан! Добро пожаловать в клуб.");
+}
+
+function setFormation(v){state.formation=v;persist();toast("Схема изменена: "+v)}
+function setStyle(v){state.playStyle=v;persist();toast("Стиль игры сохранён")}
+function setTempo(v){state.tempo=v;persist();toast("Интенсивность обновлена")}
+function renderStartingEleven(){
+ const el=document.getElementById("startingEleven");if(!el)return;
+ const positions=["ВРТ","ЗАЩ","ЗАЩ","ЗАЩ","ЗАЩ","ПЗ","ПЗ","ПЗ","НАП","НАП","НАП"];
+ el.innerHTML=state.players.slice(0,11).map((p,i)=>`<div class="tactic-player"><span><b>${i+1}.</b> ${p[0]} <span class="muted">(${p[1]})</span></span><span class="rating">${p[3]}</span></div>`).join("");
+ const hints={"4-3-3":"Три нападающих усиливают давление впереди.","4-4-2":"Две линии по четыре игрока дают баланс.","4-2-3-1":"Два опорных полузащитника помогают контролировать центр.","5-3-2":"Пять защитников делают команду устойчивее сзади."};
+ document.getElementById("tacticHint").textContent=hints[state.formation]||"Тактика сохранена.";
+}
+function renderStadium(){
+ if(!document.getElementById("stadiumCapacity"))return;
+ const s=state.stadium;document.getElementById("stadiumName").textContent="Стадион «"+state.club+"»";
+ document.getElementById("stadiumLevel").textContent=s.level;document.getElementById("stadiumCapacity").textContent=fmt(s.capacity);
+ document.getElementById("capacityStat").textContent=fmt(s.capacity);document.getElementById("attendanceStat").textContent=fmt(Math.min(s.capacity,Math.round(state.fans*.72)));
+ document.getElementById("ticketStat").textContent=fmt(s.ticket)+" ₽";
+ document.getElementById("gateStat").textContent=fmt(Math.min(s.capacity,Math.round(state.fans*.72))*s.ticket)+" ₽";
+}
+function upgradeStadium(kind){
+ const s=state.stadium;const costs={seats:80000,pitch:45000,lights:60000};
+ if((kind==="seats"&&s.capacity>=3500)||(kind!=="seats"&&s[kind])){toast("Это улучшение уже приобретено или достигнут максимум");return}
+ if(state.money<costs[kind]){toast("Недостаточно средств");return}
+ state.money-=costs[kind];
+ if(kind==="seats")s.capacity+=500;else s[kind]=true;
+ s.level+=1;persist();toast("Стадион улучшен!");
+}
+function renderLeaguePage(){
+ if(!document.getElementById("leagueFullRows"))return;
+ const names=["Атлетик Сити","Север","Вектор","Реал Порт","Олимп",state.club,"Шторм Юнайтед","Динамо Парк","Маяк","Спарта","Торпедо","Рубин-Сити"];
+ const played=state.leaguePlayed||0;
+ const rows=names.map((n,i)=>({name:n,pts:(11-i)*2+(n===state.club?played*3:0),p:played,w:Math.min(played,Math.floor(played*.55)),d:Math.floor(played*.2),l:Math.floor(played*.25)})).sort((a,b)=>b.pts-a.pts);
+ document.getElementById("leagueFullRows").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name===state.club?"<b>"+r.name+"</b>":r.name}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="pos">${r.pts}</td></tr>`).join("");
+ document.getElementById("leagueSeason").textContent=state.season;document.getElementById("divisionNumber").textContent=state.division;
+ const fixtures=["Север — Вектор","Реал Порт — Олимп","Шторм Юнайтед — Динамо Парк","Маяк — Спарта",state.club+" — Атлетик Сити"];
+ document.getElementById("fixturesList").innerHTML=fixtures.slice(0,5).map((f,i)=>`<div class="rowitem"><span><b>Тур ${played+i+1}</b> · ${f}</span><span class="muted small">${i===0?"Ближайший": "Запланирован"}</span></div>`).join("");
+}
+
+let matchTimer=null, matchFrame=null, matchState=null;
+function setupCanvas(){
+ const canvas=document.getElementById("matchCanvas"), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ return {canvas,ctx,w:rect.width,h:rect.height};
+}
+function createMatchState(){
+ const {w,h}=setupCanvas();
+ const homeFormation=[[.08,.5],[.20,.18],[.20,.39],[.20,.61],[.20,.82],[.39,.22],[.39,.43],[.39,.66],[.39,.82],[.57,.38],[.61,.64]];
+ const awayFormation=homeFormation.map(([x,y])=>[1-x,1-y]);
+ const make=(arr,team)=>arr.map(([x,y],i)=>({x:x*w,y:y*h,tx:x*w,ty:y*h,home:team===0,num:i+1,team}));
+ return {w,h,players:[...make(homeFormation,0),...make(awayFormation,1)],ball:{x:w*.5,y:h*.5,tx:w*.5,ty:h*.5,owner:10},minute:0,home:0,away:0,nextEvent:3+Math.floor(Math.random()*3),lastTouch:0,finished:false,comment:"Свисток! Команды начинают матч. Игроки занимают свои позиции."};
+}
+function drawMatch(){
+ if(!matchState)return;
+ const s=matchState,{w,h}=s,canvas=document.getElementById("matchCanvas"),ctx=canvas.getContext("2d");
+ ctx.clearRect(0,0,w,h);
+ // Pitch and markings
+ ctx.fillStyle="#287d52";ctx.fillRect(0,0,w,h);
+ for(let i=0;i<8;i++){ctx.fillStyle=i%2?"#2d8959":"#26784e";ctx.fillRect(i*w/8,0,w/8,h)}
+ ctx.strokeStyle="#d8f2df";ctx.lineWidth=2;ctx.strokeRect(8,8,w-16,h-16);
+ ctx.beginPath();ctx.moveTo(w/2,8);ctx.lineTo(w/2,h-8);ctx.stroke();
+ ctx.beginPath();ctx.arc(w/2,h/2,Math.min(h*.17,43),0,Math.PI*2);ctx.stroke();
+ ctx.strokeRect(8,h*.29,w*.15,h*.42);ctx.strokeRect(w*.85,h*.29,w*.15,h*.42);
+ ctx.strokeRect(8,h*.40,w*.055,h*.20);ctx.strokeRect(w*.945,h*.40,w*.055,h*.20);
+ ctx.fillStyle="#e9fff0";ctx.beginPath();ctx.arc(w/2,h/2,3,0,Math.PI*2);ctx.fill();
+ // Goal nets
+ ctx.strokeStyle="#eaf7ed";ctx.lineWidth=3;ctx.strokeRect(1,h*.42,7,h*.16);ctx.strokeRect(w-8,h*.42,7,h*.16);
+ // Players with shadows and shirt numbers
+ for(const p of s.players){
+   ctx.beginPath();ctx.fillStyle="#09201855";ctx.ellipse(p.x+1,p.y+5,9,5,0,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.fillStyle=p.home?"#9df0c0":"#ffc978";ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fill();
+   ctx.lineWidth=2;ctx.strokeStyle="#ffffff";ctx.stroke();
+   ctx.fillStyle="#10251d";ctx.font="bold 8px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.num),p.x,p.y+.5);
+ }
+ // Ball
+ ctx.beginPath();ctx.fillStyle="#fff";ctx.arc(s.ball.x,s.ball.y,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#202020";ctx.lineWidth=1;ctx.stroke();
+ ctx.beginPath();ctx.fillStyle="#202020";ctx.arc(s.ball.x,s.ball.y,2,0,Math.PI*2);ctx.fill();
+}
+function moveToward(obj, speed){
+ const dx=obj.tx-obj.x,dy=obj.ty-obj.y,d=Math.hypot(dx,dy);
+ if(d>1){obj.x+=dx/d*Math.min(speed,d);obj.y+=dy/d*Math.min(speed,d)}
+}
+function choosePass(owner){
+ const p=matchState.players[owner],team=matchState.players.filter(x=>x.team===p.team);
+ const forward=p.team===0?1:-1;
+ let candidates=team.filter(x=>x!==p).sort((a,b)=>{
+  const score=x=>Math.abs(x.y-p.y)*.45-(x.x-p.x)*forward*.25+Math.random()*12;
+  return score(a)-score(b);
+ });
+ return candidates[Math.floor(Math.random()*Math.min(4,candidates.length))]||p;
+}
+function updateMatch(){
+ const s=matchState;if(!s||s.finished)return;
+ s.minute++;
+ const owner=s.players[s.ball.owner], attackingRight=owner.team===0;
+ // Each player moves toward a formation point shifted toward the ball.
+ s.players.forEach(p=>{
+   const baseX=(p.num===1?.08:p.num<=5?.20:p.num<=9?.39:.60)*(p.home?1:-1);
+   const bx=p.home?baseX:1-baseX;
+   const by=(p.num===1?.5:p.num<=5?.18+(p.num-2)*.16:p.num<=9?.18+(p.num-6)*.16:.34+(p.num-10)*.30);
+   const shift=(p.home?1:-1)*Math.max(-.12,Math.min(.12,(s.ball.x/s.w-.5)*.24));
+   p.tx=Math.max(12,Math.min(s.w-12,(bx+shift)*s.w));
+   p.ty=Math.max(12,Math.min(s.h-12,(by+(s.ball.y/s.h-.5)*.12)*s.h));
+   if(p===owner){p.tx=s.ball.x;p.ty=s.ball.y}
+   moveToward(p,1.8);
+ });
+ // Ball action: carry, pass, tackle or shoot.
+ if(s.minute>=s.nextEvent){
+   const attacking=owner.team===0;
+   const nearGoal=attacking?s.ball.x>s.w*.76:s.ball.x<s.w*.24;
+   const powerAdv=state.power-62;
+   const shotChance=nearGoal?0.34+powerAdv*.008:0.08;
+   const roll=Math.random();
+   if(roll<shotChance){
+     const goalChance=Math.max(.08,Math.min(.58,.22+powerAdv*.012));
+     if(Math.random()<goalChance){
+       if(attacking)s.home++;else s.away++;
+       s.comment=attacking?"ГООООЛ! Точная комбинация завершилась ударом в сетку!":"Гол соперника. Защита не успела накрыть удар!";
+       s.ball.x=attacking?s.w-10:10;s.ball.y=s.h*.5;
+     }else{
+       s.comment=attacking?"Удар по воротам! Вратарь соперника вытаскивает мяч!":"Соперник бьёт — наш голкипер спасает команду!";
+       s.ball.x=attacking?s.w*.82:s.w*.18;s.ball.y=s.h*(.25+Math.random()*.5);
+     }
+     s.ball.owner=attacking?21:10;
+   }else if(roll<.76){
+     const target=choosePass(s.ball.owner);
+     s.comment=attacking?"Хороший пас! Команда разыгрывает мяч и ищет свободную зону.":"Соперник переводит мяч на фланг. Нужно внимательнее в обороне!";
+     s.ball.owner=s.players.indexOf(target);
+   }else{
+     const opponent=s.players.filter(p=>p.team!==owner.team).sort((a,b)=>Math.hypot(a.x-s.ball.x,a.y-s.ball.y)-Math.hypot(b.x-s.ball.x,b.y-s.ball.y))[0];
+     s.ball.owner=s.players.indexOf(opponent);s.comment="Перехват! Мяч переходит к "+(opponent.team===0?state.club:"Шторм Юнайтед")+".";
+   }
+   s.nextEvent=s.minute+2+Math.floor(Math.random()*5);
+   document.getElementById("commentary").textContent=s.comment;
+   document.getElementById("scoreHome").textContent=s.home;document.getElementById("scoreAway").textContent=s.away;
+ }
+ const current=s.players[s.ball.owner];
+ s.ball.tx=current.x+(current.team===0?12:-12);s.ball.ty=current.y+Math.sin(s.minute*.6)*5;
+ moveToward(s.ball,3.8);
+ document.getElementById("matchClock").textContent=String(Math.floor(s.minute)).padStart(2,"0")+":00";
+ drawMatch();
+ if(s.minute>=90){
+   s.finished=true;clearInterval(matchTimer);cancelAnimationFrame(matchFrame);
+   state.played=true;
+   const outcome=s.home-s.away;
+   if(outcome>0){state.money+=18000;state.fans+=45;state.power=Math.min(99,state.power+1);s.comment="Финальный свисток! Победа "+s.home+":"+s.away+". Билеты принесли клубу 18 000 ₽."}
+   else if(outcome===0){state.money+=9000;state.fans+=12;s.comment="Финальный свисток! Ничья "+s.home+":"+s.away+". Клуб заработал 9 000 ₽."}
+   else{state.money+=5000;s.comment="Финальный свисток. Поражение "+s.home+":"+s.away+". За матч клуб получил 5 000 ₽."}
+   document.getElementById("commentary").textContent=s.comment;document.getElementById("matchClose").style.display="block";
+   document.querySelector(".matchtop span:last-child").textContent="МАТЧ ЗАВЕРШЁН";document.querySelector(".match .btn").textContent="Матч завершён";persist();
+ }
+}
+function playMatch(){
+ if(state.played){toast("Матч этого тура уже сыгран");return}
+ document.getElementById("matchModal").classList.add("show");document.getElementById("matchClose").style.display="none";
+ document.getElementById("scoreHome").textContent="0";document.getElementById("scoreAway").textContent="0";document.getElementById("scoreHomeName").textContent=state.club;
+ matchState=createMatchState();
+ const bonus=(state.formation==="4-3-3"&&state.playStyle==="press")?2:(state.formation==="5-3-2"?1:0);
+ matchState.home=Math.min(99,matchState.home+bonus);
+ document.getElementById("commentary").textContent="Схема "+state.formation+" · "+({"balanced":"сбалансированная игра","press":"высокий прессинг","possession":"контроль мяча","counter":"контратаки"}[state.playStyle])+". "+matchState.comment;drawMatch();
+ if(matchTimer)clearInterval(matchTimer);matchTimer=setInterval(updateMatch,500);
+}
+
+function closeMatch(){document.getElementById("matchModal").classList.remove("show");if(matchTimer)clearInterval(matchTimer);if(matchFrame)cancelAnimationFrame(matchFrame);matchState=null;}
+window.addEventListener("resize",()=>{if(matchState&&!matchState.finished){const old=matchState;const fresh=createMatchState();fresh.minute=old.minute;fresh.home=old.home;fresh.away=old.away;fresh.ball=old.ball;fresh.players=old.players;matchState=fresh;drawMatch();}});
+function nextSeason(){
+ if(!state.played){toast("Сначала сыграй матч текущего тура");return}
+ state.season=(state.season||1)+1;state.played=false;state.trained=false;state.leaguePlayed=0;state.money+=35000;state.fans+=100;persist();
+ document.getElementById("seasonLabel").textContent="СЕЗОН "+state.season+" · 202"+(6+state.season)+"/"+(7+state.season);
+ document.querySelector(".matchtop span:last-child").textContent="🏟️ Домашний матч";document.querySelector(".match .btn").textContent="▶ Провести матч";toast("Новый сезон начался! Спонсоры выплатили 35 000 ₽");
+}
+render();renderMarket();
+</script>
+</body></html>
