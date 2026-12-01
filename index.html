@@ -252,6 +252,43 @@ const defaultPlayers=[
 ];
 let state={club:"Легаси ФК",color:"#78e1a4",money:250000,power:62,fans:1240,trained:false,played:false,players:defaultPlayers.map(x=>[...x]),formation:"4-3-3",playStyle:"balanced",tempo:"normal",stadium:{level:1,capacity:2000,ticket:250,pitch:false,lights:false},division:4,season:1,leaguePlayed:0};
 try{const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse(localStorage.getItem("clubLegacySaveV3"));if(saved)state={...state,...saved};if(!state.stadium)state.stadium={level:1,capacity:2000,ticket:250,pitch:false,lights:false}}catch(e){}
+  // Регистрация игрока на сервере
+(async () => {
+    const tg = window.Telegram?.WebApp;
+
+    if (!tg?.initData) {
+        console.log("Обычный браузер: гостевой режим");
+        return;
+    }
+
+    tg.ready();
+
+    try {
+        const response = await fetch(
+            "https://club-legacy-admin-2e5fb3.subhub.tr/api/game/register",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    initData: tg.initData
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            console.error("Ошибка регистрации:", data.message);
+            return;
+        }
+
+        console.log("Игрок зарегистрирован:", data.player);
+    } catch (error) {
+        console.error("Ошибка соединения с сервером:", error);
+    }
+})();
 function fmt(n){return Math.round(n).toLocaleString("ru-RU")}
 function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render()}
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
