@@ -59,6 +59,89 @@ select{font:inherit}
 .tactic-player{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #263951;font-size:13px}
 .tactic-player:last-child{border:0}
 
+/* ===== CLUB LEGACY PREMIUM ANIMATIONS ===== */
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes softGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(120,225,164,0); }
+  50% { box-shadow: 0 0 18px rgba(120,225,164,.12); }
+}
+
+.page.active {
+  animation: pageEnter .35s ease both;
+}
+
+.page.active .panel,
+.page.active .stat,
+.page.active .welcome {
+  animation: cardEnter .45s ease both;
+}
+
+.page.active .panel:nth-child(2) { animation-delay: .05s; }
+.page.active .panel:nth-child(3) { animation-delay: .1s; }
+.page.active .panel:nth-child(4) { animation-delay: .15s; }
+
+.btn, .action, .nav button, .swatch {
+  transition: transform .2s ease, box-shadow .2s ease,
+              background .2s ease, border-color .2s ease;
+}
+
+.btn:hover, .action:hover, .nav button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(0,0,0,.2);
+}
+
+.btn:active, .action:active, .nav button:active {
+  transform: scale(.97);
+}
+
+.player {
+  transition: transform .25s ease, border-color .25s ease,
+              box-shadow .25s ease;
+}
+
+.player:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+}
+
+.bigcrest {
+  animation: softGlow 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page.active, .page.active .panel,
+  .page.active .stat, .page.active .welcome,
+  .bigcrest {
+    animation: none !important;
+  }
+  .btn, .action, .nav button, .player {
+    transition: none !important;
+  }
+}
+
+
 </style>
 </head>
 <body>
