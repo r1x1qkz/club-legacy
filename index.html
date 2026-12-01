@@ -401,7 +401,24 @@ function render(){
  const rows=[["Атлетик Сити",19],["Север",17],["Вектор",15],["Реал Порт",14],["Олимп",13],[state.club,state.played?13:10],["Шторм Юнайтед",9],["Динамо Парк",8],["Маяк",7],["Спарта",6],["Торпедо",5],["Рубин-Сити",3]];
  document.getElementById("leagueRows").innerHTML=rows.sort((a,b)=>b[1]-a[1]).map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]===state.club?"<b>"+r[0]+"</b>":r[0]}</td><td>${7+(state.played?1:0)}</td><td>${3+(state.played?1:0)}</td><td>${1}</td><td>${3}</td><td><b>${r[1]+(state.played&&r[0]===state.club?3:0)}</b></td></tr>`).join("");
 }
-function go(page){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById("page-"+page).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"})}
+function go(page){
+  const target=document.getElementById("page-"+page);
+
+  if(!target){
+    console.error("Страница не найдена: page-"+page);
+    toast("Ошибка: страница не найдена");
+    return;
+  }
+
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  target.classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2300)}
 function openClubModal(){document.getElementById("clubInput").value=state.club;document.getElementById("clubModal").classList.add("show")}
