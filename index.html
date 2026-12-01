@@ -223,9 +223,30 @@ select{font:inherit}
 </div></div>
 <div class="toast" id="toast"></div>
 <script>
-  console.log("Telegram WebApp:", !!window.Telegram?.WebApp);
-console.log("Telegram initData:", window.Telegram?.WebApp?.initData ? "ЕСТЬ" : "НЕТ");
-console.log("Telegram user:", window.Telegram?.WebApp?.initDataUnsafe?.user || "НЕТ");
+  (() => {
+    const tg = window.Telegram?.WebApp;
+    const user = tg?.initDataUnsafe?.user;
+
+    const panel = document.createElement("div");
+    panel.style.cssText = `
+        position:fixed;
+        top:10px;
+        left:10px;
+        z-index:99999;
+        background:#142238;
+        color:white;
+        padding:14px;
+        border-radius:12px;
+        font-size:14px;
+    `;
+
+    panel.textContent =
+        "WebApp: " + (tg ? "ЕСТЬ" : "НЕТ") +
+        " | initData: " + (tg?.initData ? "ЕСТЬ" : "НЕТ") +
+        " | Telegram ID: " + (user?.id || "НЕТ");
+
+    document.body.appendChild(panel);
+})();
 const defaultPlayers=[
  ["Артём Волков","ВРТ",24,67,82],["Максим Орлов","ЗАЩ",27,64,78],["Илья Соколов","ЗАЩ",22,66,85],["Денис Климов","ЗАЩ",25,63,76],["Егор Миронов","ЗАЩ",21,65,88],["Никита Павлов","ПЗ",23,68,86],["Роман Беляев","ПЗ",28,62,72],["Кирилл Фомин","ПЗ",20,64,90],["Данил Егоров","НАП",26,69,80],["Матвей Кузнецов","НАП",23,66,87],["Лев Андреев","НАП",19,66,92]
 ];
