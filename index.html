@@ -284,11 +284,23 @@ try{const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse
             return;
         }
 
-        console.log("Игрок зарегистрирован:", data.player);
-      if (data.player && Number.isFinite(Number(data.player.balance))) {
-    state.money = Number(data.player.balance);
+        
+console.log("Игрок зарегистрирован:", data.player);
+
+if (data.player && Number.isFinite(Number(data.player.balance))) {
+    const player = data.player;
+
+    state.money = Number(player.balance);
+
+    state.stadium.level = Number(player.stadium_level);
+    state.stadium.capacity = Number(player.stadium_capacity);
+    state.stadium.ticket = Number(player.stadium_ticket);
+    state.stadium.pitch = Boolean(Number(player.stadium_pitch));
+    state.stadium.lights = Boolean(Number(player.stadium_lights));
+
     persist();
 }
+
     } catch (error) {
         console.error("Ошибка соединения с сервером:", error);
     }
