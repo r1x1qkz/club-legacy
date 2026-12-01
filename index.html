@@ -250,7 +250,7 @@ select{font:inherit}
 const defaultPlayers=[
  ["Артём Волков","ВРТ",24,67,82],["Максим Орлов","ЗАЩ",27,64,78],["Илья Соколов","ЗАЩ",22,66,85],["Денис Климов","ЗАЩ",25,63,76],["Егор Миронов","ЗАЩ",21,65,88],["Никита Павлов","ПЗ",23,68,86],["Роман Беляев","ПЗ",28,62,72],["Кирилл Фомин","ПЗ",20,64,90],["Данил Егоров","НАП",26,69,80],["Матвей Кузнецов","НАП",23,66,87],["Лев Андреев","НАП",19,66,92]
 ];
-let state={club:"Легаси ФК",color:"#78e1a4",money:250000,power:62,fans:1240,trained:false,played:false,players:defaultPlayers.map(x=>[...x]),formation:"4-3-3",playStyle:"balanced",tempo:"normal",stadium:{level:1,capacity:2000,ticket:250,pitch:false,lights:false},division:4,season:1,leaguePlayed:0};
+let state={club:"Легаси ФК",color:"#78e1a4",money:250000,cc: 0, power:62,fans:1240,trained:false,played:false,players:defaultPlayers.map(x=>[...x]),formation:"4-3-3",playStyle:"balanced",tempo:"normal",stadium:{level:1,capacity:2000,ticket:250,pitch:false,lights:false},division:4,season:1,leaguePlayed:0};
 try{const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse(localStorage.getItem("clubLegacySaveV3"));if(saved)state={...state,...saved};if(!state.stadium)state.stadium={level:1,capacity:2000,ticket:250,pitch:false,lights:false}}catch(e){}
   // Регистрация игрока на сервере
 (async () => {
