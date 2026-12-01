@@ -200,6 +200,88 @@ select{font:inherit}
   <div class="rowitem"><div class="rowleft"><div class="avatar">💡</div><div><b>Современное освещение</b><div class="muted small">Повышает привлекательность арены</div></div></div><div><b>60 000 ₽</b><button class="btn" onclick="upgradeStadium('lights')">Улучшить</button></div></div>
  </div>
 </section>
+
+<section class="page" id="page-store">
+  <div class="welcome">
+    <div>
+      <div class="tag">CLUB LEGACY PREMIUM</div>
+      <h1>Магазин CLUB COINS</h1>
+      <p>Премиальная валюта для развития твоей футбольной империи.</p>
+    </div>
+    <span class="pill">💎 CLUB COINS</span>
+  </div>
+
+  <div class="panel" style="background:linear-gradient(130deg,#203b55,#172941);border-color:#b9954d">
+    <div style="text-align:center;padding:12px 5px">
+      <div style="font-size:38px">💎</div>
+      <div class="tag" style="color:#ffd477">PREMIUM CURRENCY</div>
+      <h2 style="font-size:25px;margin:8px 0">CLUB COINS</h2>
+      <p class="muted">Твоя будущая премиальная валюта</p>
+      <div style="font-size:12px;color:#ffd477;margin-top:12px">МАГАЗИН В РАЗРАБОТКЕ</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panelhead">
+      <h2>Пакеты CLUB COINS</h2>
+      <span class="muted small">5 ПРЕДЛОЖЕНИЙ</span>
+    </div>
+
+    <div class="playerlist" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+
+      <div class="player" style="border-color:#64748b">
+        <div class="tag" style="color:#aab5c5">STARTER</div>
+        <div style="font-size:32px;margin:12px 0">🪙</div>
+        <h2 style="font-size:25px">100 CC</h2>
+        <div class="muted small">Стартовый пакет</div>
+        <div style="font-size:19px;font-weight:900;margin:15px 0">29 ₽</div>
+        <button class="btn secondary full" onclick="toast('Магазин станет доступен после запуска механик')">Получить</button>
+      </div>
+
+      <div class="player" style="border-color:#94a3b8">
+        <div class="tag" style="color:#c0c9d5">BRONZE</div>
+        <div style="font-size:32px;margin:12px 0">🥉</div>
+        <h2 style="font-size:25px">250 CC</h2>
+        <div class="muted small">Базовый пакет</div>
+        <div style="font-size:19px;font-weight:900;margin:15px 0">69 ₽</div>
+        <button class="btn secondary full" onclick="toast('Магазин станет доступен после запуска механик')">Получить</button>
+      </div>
+
+      <div class="player" style="border-color:#579bdf">
+        <div class="tag" style="color:#79b9ff">SILVER</div>
+        <div style="font-size:32px;margin:12px 0">🥈</div>
+        <h2 style="font-size:25px">600 CC</h2>
+        <div class="muted small">Популярный пакет</div>
+        <div style="font-size:19px;font-weight:900;margin:15px 0">149 ₽</div>
+        <button class="btn secondary full" onclick="toast('Магазин станет доступен после запуска механик')">Получить</button>
+      </div>
+
+      <div class="player" style="border-color:#b18be8">
+        <div class="tag" style="color:#c59cff">GOLD</div>
+        <div style="font-size:32px;margin:12px 0">🥇</div>
+        <h2 style="font-size:25px">1 200 CC</h2>
+        <div class="muted small">Продвинутый пакет</div>
+        <div style="font-size:19px;font-weight:900;margin:15px 0">279 ₽</div>
+        <button class="btn secondary full" onclick="toast('Магазин станет доступен после запуска механик')">Получить</button>
+      </div>
+
+      <div class="player" style="border-color:#d6ad55;background:linear-gradient(145deg,#29354a,#19283d)">
+        <div class="tag" style="color:#ffd477">LEGEND</div>
+        <div style="font-size:32px;margin:12px 0">👑</div>
+        <h2 style="font-size:25px;color:#ffd477">2 000 CC</h2>
+        <div class="muted small">Максимальный пакет</div>
+        <div style="font-size:19px;font-weight:900;margin:15px 0">449 ₽</div>
+        <button class="btn full" onclick="toast('Магазин станет доступен после запуска механик')">Получить</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="notice">
+    🔒 Магазин пока находится в разработке. Покупки, оплата и начисление CLUB COINS ещё не подключены.
+  </div>
+</section>
+
 <section class="page" id="page-league">
  <div class="welcome"><div><div class="tag">ТУРНИРНАЯ СИСТЕМА</div><h1>Чемпионат</h1><p>Следи за результатами и борьбой за повышение.</p></div><span class="pill">🏆 Дивизион <span id="divisionNumber">4</span></span></div>
  <div class="panel"><div class="panelhead"><h2>Турнирная таблица</h2><span class="muted small">СЕЗОН <span id="leagueSeason">1</span></span></div>
