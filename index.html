@@ -8,7 +8,47 @@
 <title>CLUB LEGACY — прототип</title>
 <style>
 :root{--bg:#0b1423;--panel:#142238;--panel2:#1a2c45;--line:#263c59;--text:#f4f7fb;--muted:#91a4bd;--green:#72e0a1;--gold:#ffd477;--red:#ff8181;--blue:#79b9ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#203a5b 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:
+  radial-gradient(ellipse at 15% 15%,rgba(35,105,155,.20),transparent 40%),
+  radial-gradient(ellipse at 85% 5%,rgba(40,100,150,.22),transparent 38%),
+  radial-gradient(ellipse at 50% 100%,rgba(30,120,90,.10),transparent 45%),
+  var(--bg);
+ background-attachment:fixed;
+ color:var(--text);
+ font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;
+ position:relative;
+ isolation:isolate;
+}
+
+body::before{
+ content:"";
+ position:fixed;
+ inset:-30%;
+ z-index:-1;
+ pointer-events:none;
+ background:
+  radial-gradient(ellipse at 25% 35%,rgba(35,125,190,.16),transparent 35%),
+  radial-gradient(ellipse at 75% 65%,rgba(40,170,125,.12),transparent 35%),
+  radial-gradient(ellipse at 60% 15%,rgba(70,100,190,.12),transparent 30%);
+ filter:blur(45px);
+ animation:ambientMove 18s ease-in-out infinite alternate;
+}
+
+@keyframes ambientMove{
+ 0%{transform:translate(-3%,-2%) scale(1)}
+ 50%{transform:translate(3%,2%) scale(1.08)}
+ 100%{transform:translate(-2%,4%) scale(1.03)}
+}
+
+@media(prefers-reduced-motion:reduce){
+ body::before{animation:none}
+}
+
 button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
 .app{max-width:1180px;margin:auto;padding:20px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
