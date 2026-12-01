@@ -285,6 +285,10 @@ try{const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse
         }
 
         console.log("Игрок зарегистрирован:", data.player);
+      if (data.player && Number.isFinite(Number(data.player.balance))) {
+    state.money = Number(data.player.balance);
+    persist();
+}
     } catch (error) {
         console.error("Ошибка соединения с сервером:", error);
     }
