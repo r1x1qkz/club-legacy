@@ -341,6 +341,38 @@ select{font:inherit}
 const defaultPlayers=[
  ["Артём Волков","ВРТ",24,67,82],["Максим Орлов","ЗАЩ",27,64,78],["Илья Соколов","ЗАЩ",22,66,85],["Денис Климов","ЗАЩ",25,63,76],["Егор Миронов","ЗАЩ",21,65,88],["Никита Павлов","ПЗ",23,68,86],["Роман Беляев","ПЗ",28,62,72],["Кирилл Фомин","ПЗ",20,64,90],["Данил Егоров","НАП",26,69,80],["Матвей Кузнецов","НАП",23,66,87],["Лев Андреев","НАП",19,66,92]
 ];
+const defaultClubs = [
+ ["North Wolves","Санкт-Петербург","🐺",92,"#60a5fa"],
+ ["Moscow Royals","Москва","👑",96,"#d6ad55"],
+ ["Volga Titans","Самара","⚡",84,"#38bdf8"],
+ ["Ural Forge","Екатеринбург","🔨",86,"#f97316"],
+ ["Neva Storm","Санкт-Петербург","🌪️",88,"#818cf8"],
+ ["Don Phoenix","Ростов-на-Дону","🔥",83,"#ef4444"],
+ ["Siberian Frost","Новосибирск","❄️",85,"#67e8f9"],
+ ["Kazan Empire","Казань","🏰",91,"#a78bfa"],
+ ["Black Sea United","Сочи","🌊",87,"#0ea5e9"],
+ ["Capital Rangers","Москва","🛡️",89,"#22c55e"],
+ ["Baltic Eagles","Калининград","🦅",82,"#94a3b8"],
+ ["Red District","Москва","🔴",90,"#ef4444"],
+ ["Golden Lions","Казань","🦁",88,"#eab308"],
+ ["Iron Wolves","Челябинск","🐺",81,"#64748b"],
+ ["Arctic Stars","Мурманск","⭐",78,"#38bdf8"],
+ ["River Kings","Нижний Новгород","👑",84,"#14b8a6"],
+ ["Southern Flames","Краснодар","🔥",89,"#f97316"],
+ ["White Falcons","Уфа","🦅",80,"#e2e8f0"],
+ ["Steel City","Липецк","⚙️",79,"#94a3b8"],
+ ["Dynamo Horizon","Пермь","⚡",82,"#3b82f6"],
+ ["Blue Comets","Самара","☄️",81,"#2563eb"],
+ ["Royal Crown","Санкт-Петербург","👑",94,"#d6ad55"],
+ ["Stormbreakers","Владивосток","🌩️",83,"#8b5cf6"],
+ ["Green Valley","Воронеж","🌿",80,"#22c55e"],
+ ["Crimson United","Москва","🛡️",93,"#dc2626"],
+ ["Northern Lights","Архангельск","🌌",77,"#818cf8"],
+ ["Eastside FC","Хабаровск","🐉",78,"#14b8a6"],
+ ["Silver Arrows","Тюмень","🏹",85,"#cbd5e1"],
+ ["Imperial City","Казань","🏛️",92,"#eab308"],
+ ["Legacy Originals","Самара","💎",95,"#72e0a1"]
+];
 let state={club:"Легаси ФК",color:"#78e1a4",money:250000,cc: 0, power:62,fans:1240,trained:false,played:false,players:defaultPlayers.map(x=>[...x]),formation:"4-3-3",playStyle:"balanced",tempo:"normal",stadium:{level:1,capacity:2000,ticket:250,pitch:false,lights:false},division:4,season:1,leaguePlayed:0};
 try{const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse(localStorage.getItem("clubLegacySaveV3"));if(saved)state={...state,...saved};if(!state.stadium)state.stadium={level:1,capacity:2000,ticket:250,pitch:false,lights:false}}catch(e){}
   // Регистрация игрока на сервере
