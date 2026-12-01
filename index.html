@@ -448,7 +448,25 @@ function render(){
  document.getElementById("teamPower").textContent=state.power;document.getElementById("fans").textContent=fmt(state.fans);paintCrests();
 renderClubCatalog();
  if(document.getElementById("tacticPower")){document.getElementById("tacticPower").textContent=state.power;document.getElementById("formationSelect").value=state.formation;document.getElementById("styleSelect").value=state.playStyle;document.getElementById("tempoSelect").value=state.tempo;renderStartingEleven();renderStadium();renderLeaguePage()}
- document.getElementById("players").innerHTML=state.players.map(p=>`<div class="player"><div class="playerhead"><div><div class="playername">${p[0]}</div><div class="playerpos">${p[1]} · ${p[2]} лет</div></div><div class="rating">${p[3]}</div></div><div class="bar"><i style="width:${p[4]}%"></i></div><div class="playerstats"><span>Потенциал <b>${p[4]}</b></span><span>Зарплата <b>${fmt(2200+ p[3]*65)} ₽</b></span></div></div>`).join("");
+ document.getElementById("players").innerHTML=state.players.map(p=>{
+ const power=Number(p[3]);
+ const rarity=power>=110?["ICON","#cbd5e1"]:power>=100?["ELITE","#ef4444"]:power>=90?["LEGENDARY","#eab308"]:power>=80?["EPIC","#a855f7"]:power>=70?["RARE","#3b82f6"]:power>=60?["UNCOMMON","#22c55e"]:["COMMON","#94a3b8"];
+ return `<div class="player" style="border:1px solid ${rarity[1]}88;border-left:4px solid ${rarity[1]};background:linear-gradient(135deg,${rarity[1]}18,rgba(15,23,42,.95));">
+  <div class="playerhead">
+   <div>
+    <div class="playername">${p[0]}</div>
+    <div class="playerpos">${p[1]} · ${p[2]} лет</div>
+    <div style="font-size:10px;font-weight:800;letter-spacing:1px;color:${rarity[1]};margin-top:5px">${rarity[0]}</div>
+   </div>
+   <div class="rating" style="color:${rarity[1]}">${power}</div>
+  </div>
+  <div class="bar"><i style="width:${Math.min(100,p[4])}%;background:${rarity[1]}"></i></div>
+  <div class="playerstats">
+   <span>Потенциал <b>${p[4]}</b></span>
+   <span>Зарплата <b>${fmt(2200+power*65)} ₽</b></span>
+  </div>
+ </div>`;
+}).join("");
  const rows=[["Атлетик Сити",19],["Север",17],["Вектор",15],["Реал Порт",14],["Олимп",13],[state.club,state.played?13:10],["Шторм Юнайтед",9],["Динамо Парк",8],["Маяк",7],["Спарта",6],["Торпедо",5],["Рубин-Сити",3]];
  document.getElementById("leagueRows").innerHTML=rows.sort((a,b)=>b[1]-a[1]).map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]===state.club?"<b>"+r[0]+"</b>":r[0]}</td><td>${7+(state.played?1:0)}</td><td>${3+(state.played?1:0)}</td><td>${1}</td><td>${3}</td><td><b>${r[1]+(state.played&&r[0]===state.club?3:0)}</b></td></tr>`).join("");
 }
