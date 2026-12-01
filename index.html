@@ -315,29 +315,7 @@ select{font:inherit}
 <div class="toast" id="toast"></div>
 <script>
   (() => {
-    const tg = window.Telegram?.WebApp;
-    const user = tg?.initDataUnsafe?.user;
-
-    const panel = document.createElement("div");
-    panel.style.cssText = `
-        position:fixed;
-        top:10px;
-        left:10px;
-        z-index:99999;
-        background:#142238;
-        color:white;
-        padding:14px;
-        border-radius:12px;
-        font-size:14px;
-    `;
-
-    panel.textContent =
-        "WebApp: " + (tg ? "ЕСТЬ" : "НЕТ") +
-        " | initData: " + (tg?.initData ? "ЕСТЬ" : "НЕТ") +
-        " | Telegram ID: " + (user?.id || "НЕТ");
-
-    document.body.appendChild(panel);
-})();
+    
 const defaultPlayers=[
  ["Артём Волков","ВРТ",24,68,88],
  ["Максим Орлов","ЗАЩ",27,64,78],
