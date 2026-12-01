@@ -153,6 +153,14 @@ select{font:inherit}
  <div class="welcome"><div><div class="tag">ТВОЯ ОРГАНИЗАЦИЯ</div><h1>Управление клубом</h1><p>Создай собственную футбольную историю.</p></div><button class="btn" onclick="openClubModal()">Изменить клуб</button></div>
  <div class="panel"><div style="display:flex;align-items:center;gap:18px"><div class="crest" style="width:72px;height:80px;font-size:32px" id="largeCrest">Л</div><div><h2 id="clubPageName" style="font-size:22px">Легаси ФК</h2><div class="muted">Основан в 2026 году · Любительская лига</div></div></div><div class="notice">💡 Совет: начни с тренировок и стабильных результатов. После повышения в дивизионе откроются новые источники дохода.</div></div>
  <div class="panel"><div class="panelhead"><h2>Развитие инфраструктуры</h2><span class="muted small">СКОРО В ИГРЕ</span></div><div class="actiongrid"><div class="action">🏟️<b>Стадион</b><small>Вместимость и комфорт</small></div><div class="action">🎓<b>Академия</b><small>Будущие звёзды клуба</small></div><div class="action">🏋️<b>Тренировочная база</b><small>Рост характеристик</small></div></div></div>
+<div class="panel">
+  <div class="panelhead">
+    <h2>Клубы мира</h2>
+    <span class="muted small">30 КОМАНД</span>
+  </div>
+  <p class="muted small">Выбирай футбольную идентичность своей команды.</p>
+  <div id="clubCatalog" class="playerlist"></div>
+</div>
 </section>
  <div class="panel">
   <div class="panelhead">
@@ -160,8 +168,6 @@ select{font:inherit}
    <span class="muted small">30 КОМАНД</span>
   </div>
   <p class="muted small">Выбирай футбольную идентичность своей команды.</p>
-  <div id="clubCatalog" class="playerlist"></div>
- </div>
 
 <section class="page" id="page-transfers">
  <div class="welcome"><div><div class="tag">ТРАНСФЕРНЫЙ ЦЕНТР</div><h1>Рынок игроков</h1><p>Усиливай состав, находи таланты и строй команду мечты.</p></div><span class="pill">🪙 <span id="marketMoney">250 000</span> ₽</span></div>
