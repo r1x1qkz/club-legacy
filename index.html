@@ -364,15 +364,107 @@ select{font:inherit}
  <div class="panel"><div class="panelhead"><h2>Турнирная таблица</h2><span class="muted small">СЕЗОН 2026/27</span></div>
  <table class="table"><thead><tr><th>Место</th><th>Клуб</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>О</th></tr></thead><tbody id="leagueRows"></tbody></table><button class="btn secondary full" style="margin-top:15px" onclick="nextSeason()">⏭ Завершить сезон и начать следующий</button></div>
 </section>
+
 <section class="page" id="page-finance">
- <div class="welcome"><div><div class="tag">ЭКОНОМИКА</div><h1>Финансы клуба</h1><p>Следи за бюджетом — сильная команда требует вложений.</p></div></div>
- <div class="grid"><div class="stat"><label>ТЕКУЩИЙ БАЛАНС</label><strong id="financeMoney">250 000 ₽</strong></div><div class="stat"><label>ДОХОД ЗА МЕСЯЦ</label><strong>+85 000 ₽</strong></div><div class="stat"><label>РАСХОДЫ ЗА МЕСЯЦ</label><strong>−62 000 ₽</strong></div><div class="stat"><label>ЧИСТАЯ ПРИБЫЛЬ</label><strong style="color:var(--green)">+23 000 ₽</strong></div></div>
- <div class="panel"><div class="panelhead"><h2>Последние операции</h2><span class="muted small">ИГРОВОЙ СЧЁТ</span></div>
- <div class="rowitem"><div class="rowleft"><div class="avatar">🎟️</div><div><b>Продажа билетов</b><div class="muted small">Домашний матч · 340 зрителей</div></div></div><b style="color:var(--green)">+18 000 ₽</b></div>
- <div class="rowitem"><div class="rowleft"><div class="avatar">🤝</div><div><b>Спонсорский контракт</b><div class="muted small">Ежемесячная выплата</div></div></div><b style="color:var(--green)">+45 000 ₽</b></div>
- <div class="rowitem"><div class="rowleft"><div class="avatar">⚽</div><div><b>Зарплаты футболистов</b><div class="muted small">Основной состав</div></div></div><b style="color:var(--red)">−32 000 ₽</b></div>
- <div class="rowitem"><div class="rowleft"><div class="avatar">🏟️</div><div><b>Обслуживание стадиона</b><div class="muted small">Коммунальные расходы</div></div></div><b style="color:var(--red)">−12 000 ₽</b></div></div>
+
+  <div class="welcome">
+    <div>
+      <div class="tag">CLUB LEGACY · FINANCE</div>
+      <h1>Финансы клуба</h1>
+      <p>Управляй бюджетом и строй финансовую империю своего клуба.</p>
+    </div>
+    <span class="pill">ЭКОНОМИКА</span>
+  </div>
+
+  <div class="panel">
+    <div class="panelhead">
+      <div>
+        <div class="tag">CLUB TREASURY</div>
+        <h2>Казна клуба</h2>
+      </div>
+      <span class="pill">RUB ₽</span>
+    </div>
+
+    <label>ДОСТУПНЫЙ БАЛАНС</label>
+    <strong id="financeMoney" style="display:block;font-size:32px;margin:10px 0 5px">250 000 ₽</strong>
+    <p class="muted small">Средства, доступные для развития команды.</p>
+  </div>
+
+  <div class="grid">
+    <div class="stat">
+      <label>ДОХОД ЗА МЕСЯЦ</label>
+      <strong style="color:var(--green)">+85 000 ₽</strong>
+    </div>
+    <div class="stat">
+      <label>РАСХОДЫ ЗА МЕСЯЦ</label>
+      <strong style="color:var(--red)">−62 000 ₽</strong>
+    </div>
+    <div class="stat">
+      <label>ЧИСТАЯ ПРИБЫЛЬ</label>
+      <strong style="color:var(--green)">+23 000 ₽</strong>
+    </div>
+    <div class="stat">
+      <label>ФИНАНСОВЫЙ СТАТУС</label>
+      <strong style="color:var(--green)">Профицит</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panelhead">
+      <div>
+        <div class="tag">TRANSACTION HISTORY</div>
+        <h2>Последние операции</h2>
+      </div>
+      <span class="muted small">ИГРОВОЙ СЧЁТ</span>
+    </div>
+
+    <div class="rowitem">
+      <div class="rowleft">
+        <div class="avatar">🎟️</div>
+        <div>
+          <b>Продажа билетов</b>
+          <div class="muted small">Домашний матч · 340 зрителей</div>
+        </div>
+      </div>
+      <b style="color:var(--green)">+18 000 ₽</b>
+    </div>
+
+    <div class="rowitem">
+      <div class="rowleft">
+        <div class="avatar">🤝</div>
+        <div>
+          <b>Спонсорский контракт</b>
+          <div class="muted small">Ежемесячная выплата</div>
+        </div>
+      </div>
+      <b style="color:var(--green)">+45 000 ₽</b>
+    </div>
+
+    <div class="rowitem">
+      <div class="rowleft">
+        <div class="avatar">⚽</div>
+        <div>
+          <b>Зарплаты футболистов</b>
+          <div class="muted small">Основной состав</div>
+        </div>
+      </div>
+      <b style="color:var(--red)">−32 000 ₽</b>
+    </div>
+
+    <div class="rowitem">
+      <div class="rowleft">
+        <div class="avatar">🏟️</div>
+        <div>
+          <b>Обслуживание стадиона</b>
+          <div class="muted small">Коммунальные расходы</div>
+        </div>
+      </div>
+      <b style="color:var(--red)">−12 000 ₽</b>
+    </div>
+  </div>
+
 </section>
+
 <section class="page" id="page-club">
  <div class="welcome"><div><div class="tag">ТВОЯ ОРГАНИЗАЦИЯ</div><h1>Управление клубом</h1><p>Создай собственную футбольную историю.</p></div><button class="btn" onclick="openClubModal()">Изменить клуб</button></div>
  <div class="panel"><div style="display:flex;align-items:center;gap:18px"><div class="crest" style="width:72px;height:80px;font-size:32px" id="largeCrest">Л</div><div><h2 id="clubPageName" style="font-size:22px">Легаси ФК</h2><div class="muted">Основан в 2026 году · Любительская лига</div></div></div><div class="notice">💡 Совет: начни с тренировок и стабильных результатов. После повышения в дивизионе откроются новые источники дохода.</div></div>
