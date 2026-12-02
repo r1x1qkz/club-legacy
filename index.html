@@ -379,6 +379,63 @@ select{font:inherit}
     radial-gradient(ellipse at 100% 0%, rgba(209,139,84,.28), transparent 60%),
     linear-gradient(145deg,#49362b,#292b35 65%,#111b2b);
 }
+/* CLUB LEGACY — SQUAD PITCH */
+.squad-pitch{
+ position:relative;
+ height:390px;
+ overflow:hidden;
+ border:2px solid rgba(220,255,225,.65);
+ border-radius:14px;
+ background:
+ repeating-linear-gradient(
+  90deg,#26764c 0,#26764c 10%,
+  #2c8655 10%,#2c8655 20%
+ );
+}
+.squad-pitch:before{
+ content:"";
+ position:absolute;
+ top:0;bottom:0;left:50%;
+ border-left:2px solid #ffffff80;
+}
+.squad-pitch:after{
+ content:"";
+ position:absolute;
+ width:90px;height:90px;
+ border:2px solid #ffffff80;
+ border-radius:50%;
+ left:50%;top:50%;
+ transform:translate(-50%,-50%);
+}
+.squad-dot{
+ position:absolute;
+ transform:translate(-50%,-50%);
+ width:39px;height:39px;
+ border-radius:50%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:#102c38;
+ border:2px solid #78e1a4;
+ color:white;
+ font-size:11px;
+ font-weight:900;
+ box-shadow:0 3px 12px #0008;
+ z-index:2;
+}
+.squad-dot small{
+ position:absolute;
+ top:39px;
+ white-space:nowrap;
+ font-size:9px;
+ color:white;
+ text-shadow:0 1px 4px black;
+}
+@media(max-width:440px){
+ .squad-pitch{height:330px}
+ .squad-dot{width:33px;height:33px;font-size:10px}
+ .squad-dot small{top:33px;font-size:8px}
+}
 
 </style>
 </head>
