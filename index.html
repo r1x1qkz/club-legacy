@@ -1593,6 +1593,7 @@ function drawMatch(){
  ctx.fillStyle="#e9fff0";ctx.beginPath();ctx.arc(w/2,h/2,3,0,Math.PI*2);ctx.fill();
  // Goal nets
  ctx.strokeStyle="#eaf7ed";ctx.lineWidth=3;ctx.strokeRect(1,h*.42,7,h*.16);ctx.strokeRect(w-8,h*.42,7,h*.16);
+const labelRects=[];
  // Compact player markers
 for(const p of s.players){
   ctx.beginPath();
