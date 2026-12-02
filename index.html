@@ -1033,10 +1033,25 @@ function setFormation(v){state.formation=v;persist();toast("Схема изме�
 function setStyle(v){state.playStyle=v;persist();toast("Стиль игры сохранён")}
 function setTempo(v){state.tempo=v;persist();toast("Интенсивность обновлена")}
 function renderStartingEleven(){
- const el=document.getElementById("startingEleven");if(!el)return;
+ const el=document.getElementById("startingEleven");
+ if(!el)return;
+
  const positions=["ВРТ","ЗАЩ","ЗАЩ","ЗАЩ","ЗАЩ","ПЗ","ПЗ","ПЗ","НАП","НАП","НАП"];
- el.innerHTML=state.players.slice(0,11).map((p,i)=>`<div class="tactic-player"><span><b>${i+1}.</b> ${p[0]} <span class="muted">(${p[1]})</span></span><span class="rating">${p[3]}</span></div>`).join("");
- const hints={"4-3-3":"Три нападающих усиливают давление впереди.","4-4-2":"Две линии по четыре игрока дают баланс.","4-2-3-1":"Два опорных полузащитника помогают контролировать центр.","5-3-2":"Пять защитников делают команду устойчивее сзади."};
+
+ el.innerHTML=state.players.slice(0,11).map((p,i)=>`
+  <div class="tactic-player">
+   <span><b>${i+1}.</b> ${p[0]} <span class="muted">(${p[1]})</span></span>
+   <span class="rating">${p[3]}</span>
+  </div>
+ `).join("");
+
+ const hints={
+  "4-3-3":"Три нападающих усиливают давление впереди.",
+  "4-4-2":"Две линии по четыре игрока дают баланс.",
+  "4-2-3-1":"Два опорных полузащитника помогают контролировать центр.",
+  "5-3-2":"Пять защитников делают команду устойчивее сзади."
+ };
+
  document.getElementById("tacticHint").textContent=hints[state.formation]||"Тактика сохранена.";
 }
 function renderStadium(){
