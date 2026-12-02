@@ -980,7 +980,7 @@ function openClubModal(){document.getElementById("clubInput").value=state.club;d
 function closeClubModal(){document.getElementById("clubModal").classList.remove("show")}
 document.querySelectorAll(".swatch").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".swatch").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.color=b.dataset.color}));
 function saveClub(){let n=document.getElementById("clubInput").value.trim();if(!n){toast("Введи название клуба");return}state.club=n;closeClubModal();persist();toast("Клуб обновлён!")}
-function train(){if(state.trained){toast("Команда уже тренировалась сегодня");return}state.trained=true;state.power+=1;state.players.forEach(p=>{p[3]=Math.min(99,p[3]+(Math.random()>.65?1:0))});state.money-=3500;persist();toast("Тренировка завершена! Сила команды +1")}
+function train(){if(state.trained){toast("Команда уже тренировалась сегодня");return}state.trained=true;state.power+=1;state.players.forEach(p=>{p[3]=Math.min(120,p[3]+(Math.random()>.65?1:0))});state.money-=3500;persist();toast("Тренировка завершена! Сила команды +1")}
 const market=[
  ["Тимур Громов","НАП",19,68,91,78000],["Алексей Баринов","ЗАЩ",21,66,88,62000],
  ["Марк Лебедев","ПЗ",20,67,93,89000],["Сергей Данилов","ВРТ",25,70,78,54000],
