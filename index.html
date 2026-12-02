@@ -72,7 +72,38 @@ button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
 .sidebar,.panel{background:linear-gradient(160deg,#172941,#111f33);border:1px solid var(--line);border-radius:20px;box-shadow:0 15px 40px #0002}
 .sidebar{padding:14px;height:max-content;position:sticky;top:15px}.club-mini{padding:12px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:10px;display:flex;align-items:center;gap:10px}.crest{width:42px;height:46px;clip-path:polygon(0 0,100% 0,90% 75%,50% 100%,10% 75%);display:grid;place-items:center;font-size:22px;font-weight:900;color:#082017;background:linear-gradient(145deg,#8af0b4,#28a979)}
 .club-mini b{display:block}.club-mini small{color:var(--muted)}
-.nav{display:grid;gap:5px}.nav button{background:transparent;text-align:left;padding:12px;border-radius:12px;color:#b8c7d9;display:flex;gap:11px;align-items:center}.nav button.active,.nav button:hover{background:#233b58;color:white}.nav span{width:20px;text-align:center}
+/* ===== PREMIUM NAVIGATION ===== */
+.nav{
+ display:grid;
+ gap:6px;
+}
+.nav button{
+ background:transparent;
+ text-align:left;
+ padding:12px;
+ border-radius:12px;
+ color:#91A4BA;
+ display:flex;
+ gap:11px;
+ align-items:center;
+ border:1px solid transparent;
+ transition:all .22s ease;
+}
+.nav button.active{
+ background:linear-gradient(135deg,rgba(66,214,176,.16),rgba(66,214,176,.05));
+ color:#42D6B0;
+ border:1px solid rgba(66,214,176,.25);
+ box-shadow:inset 3px 0 0 #42D6B0;
+}
+.nav button:hover{
+ background:rgba(66,214,176,.09);
+ color:#F1F5FA;
+ border-color:rgba(66,214,176,.15);
+}
+.nav span{
+ width:20px;
+ text-align:center;
+}
 main{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:3px 0 18px}.welcome h1{font-size:27px;margin:0 0 4px;letter-spacing:-.7px}.welcome p{color:var(--muted);margin:0}.tag{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.stat label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.stat strong{font-size:22px}.stat em{font-style:normal;color:var(--green);font-size:11px;margin-left:5px}
 .cols{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.panel{padding:18px;margin-bottom:14px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}
