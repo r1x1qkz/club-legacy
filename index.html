@@ -844,7 +844,9 @@ const defaultClubs = [
  ["Legacy Originals","Самара","💎",95,"#72e0a1"]
 ];
 let state={club:"Легаси ФК",color:"#78e1a4",money:250000,cc: 0, power:62,fans:1240,trained:false,played:false,players:defaultPlayers.map(x=>[...x]),formation:"4-3-3",playStyle:"balanced",tempo:"normal",stadium:{level:1,capacity:2000,ticket:250,pitch:false,lights:false},division:4,season:1,leaguePlayed:0};
-try{const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse(localStorage.getItem("clubLegacySaveV3"));if(saved)state={...state,...saved};if(!state.stadium)state.stadium={level:1,capacity:2000,ticket:250,pitch:false,lights:false}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse(localStorage.getItem("clubLegacySaveV3"));if(saved)state={...state,...saved};if(!state.stadium)state.stadium={level:1,capacity:2000,ticket:250,pitch:false,lights:false}if(state.players && state.players.length===11){
+ state.players.push(...defaultPlayers.slice(11).map(p=>[...p]));
+}}catch(e){}
   // Регистрация игрока на сервере
 (async () => {
     const tg = window.Telegram?.WebApp;
