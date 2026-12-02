@@ -1138,10 +1138,9 @@ function renderSquadPitch(){
   ? Math.round(arr.reduce((sum,p)=>sum+Number(p[3]),0)/arr.length)
   : 0;
 
- const defense=avg(players.slice(1,5));
- const midfield=avg(players.slice(5,8));
- const attack=avg(players.slice(8,11));
-
+ const defense=avg(players.filter(p=>["LB","CB","RB"].includes(p[1])));
+const midfield=avg(players.filter(p=>["CDM","CM","CAM"].includes(p[1])));
+const attack=avg(players.filter(p=>["LW","ST","RW"].includes(p[1])));
  let stats=document.getElementById("squadLinePower");
 
  if(!stats){
