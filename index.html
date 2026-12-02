@@ -1495,10 +1495,66 @@ function setupCanvas(){
 }
 function createMatchState(){
  const {w,h}=setupCanvas();
- const homeFormation=[[.08,.5],[.20,.18],[.20,.39],[.20,.61],[.20,.82],[.39,.22],[.39,.43],[.39,.66],[.39,.82],[.57,.38],[.61,.64]];
- const awayFormation=homeFormation.map(([x,y])=>[1-x,1-y]);
- const make=(arr,team)=>arr.map(([x,y],i)=>({x:x*w,y:y*h,tx:x*w,ty:y*h,home:team===0,num:i+1,team}));
- return {w,h,players:[...make(homeFormation,0),...make(awayFormation,1)],ball:{x:w*.5,y:h*.5,tx:w*.5,ty:h*.5,owner:10},minute:0,home:0,away:0,nextEvent:3+Math.floor(Math.random()*3),lastTouch:0,finished:false,comment:"Свисток! Команды начинают матч. Игроки занимают свои позиции."};
+
+ const formations={
+  "4-3-3":[
+   [.08,.5],
+   [.23,.15],[.23,.38],[.23,.62],[.23,.85],
+   [.43,.28],[.43,.5],[.43,.72],
+   [.66,.22],[.69,.5],[.66,.78]
+  ],
+  "4-4-2":[
+   [.08,.5],
+   [.23,.15],[.23,.38],[.23,.62],[.23,.85],
+   [.43,.15],[.43,.38],[.43,.62],[.43,.85],
+   [.69,.38],[.69,.62]
+  ],
+  "4-2-3-1":[
+   [.08,.5],
+   [.23,.15],[.23,.38],[.23,.62],[.23,.85],
+   [.40,.38],[.40,.62],
+   [.59,.20],[.59,.5],[.59,.80],
+   [.76,.5]
+  ],
+  "5-3-2":[
+   [.08,.5],
+   [.21,.10],[.21,.30],[.21,.5],[.21,.70],[.21,.90],
+   [.43,.25],[.43,.5],[.43,.75],
+   [.69,.38],[.69,.62]
+  ]
+ };
+
+ const homeFormation=formations[state.formation]||formations["4-3-3"];
+ const awayFormation=formations["4-3-3"].map(([x,y])=>[1-x,1-y]);
+
+ const homePlayers=state.players.slice(0,11).map((p,i)=>({
+  x:homeFormation[i][0]*w,
+  y:homeFormation[i][1]*h,
+  tx:homeFormation[i][0]*w,
+  ty:homeFormation[i][1]*h,
+  home:true,
+  num:i+1,
+  team:0,
+  name:p[0],
+  position:p[1],
+  power:p[3]
+ }));
+
+ const awayPlayers=awayFormation.map(([x,y],i)=>({
+  x:x*w,y:y*h,tx:x*w,ty:y*h,
+  home:false,num:i+1,team:1
+ }));
+
+ return {
+  w,h,
+  players:[...homePlayers,...awayPlayers],
+  ball:{x:w*.5,y:h*.5,tx:w*.5,ty:h*.5,owner:10},
+  minute:0,home:0,away:0,
+  nextEvent:3+Math.floor(Math.random()*3),
+  lastTouch:0,
+  finished:false,
+  comment:"Свисток! Команды начинают матч. Игроки занимают свои позиции."
+ };
 }
 function drawMatch(){
  if(!matchState)return;
