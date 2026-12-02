@@ -1159,7 +1159,7 @@ renderClubCatalog();
 };
 
 document.getElementById("players").innerHTML=state.players.slice(0,11).map((p,i)=>renderPlayerCard(p,i)).join("");
-
+renderSquadPitch();
 document.getElementById("benchPlayers").innerHTML=state.players.slice(11).map((p,i)=>renderPlayerCard(p,i+11)).join("");
 
 document.getElementById("benchCount").textContent=state.players.slice(11).length+" игроков";
