@@ -1072,6 +1072,65 @@ function fmt(n){return Math.round(n).toLocaleString("ru-RU")}
 function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render()}
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
+
+function renderSquadPitch(){
+ const pitch=document.getElementById("squadPitch");
+ if(!pitch) return;
+
+ const players=state.players.slice(0,11);
+
+ // Расстановка 4-3-3
+ const positions=[
+  [50,88],
+  [14,67],[38,70],[62,70],[86,67],
+  [25,44],[50,48],[75,44],
+  [17,18],[50,14],[83,18]
+ ];
+
+ pitch.innerHTML=players.map((p,i)=>{
+  const pos=positions[i];
+  return `<div class="squad-dot" style="left:${pos[0]}%;top:${pos[1]}%">
+   ${p[3]}
+   <small>${p[0]}</small>
+  </div>`;
+ }).join("");
+
+ const avg=arr=>arr.length
+  ? Math.round(arr.reduce((sum,p)=>sum+Number(p[3]),0)/arr.length)
+  : 0;
+
+ const defense=avg(players.slice(1,5));
+ const midfield=avg(players.slice(5,8));
+ const attack=avg(players.slice(8,11));
+
+ let stats=document.getElementById("squadLinePower");
+
+ if(!stats){
+  stats=document.createElement("div");
+  stats.id="squadLinePower";
+  stats.style.cssText="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px";
+  pitch.insertAdjacentElement("afterend",stats);
+ }
+
+ stats.innerHTML=`
+  <div class="panel" style="padding:10px;text-align:center">
+   <div class="muted small">ЗАЩИТА</div>
+   <b style="font-size:21px">${defense}</b>
+  </div>
+  <div class="panel" style="padding:10px;text-align:center">
+   <div class="muted small">ПОЛУЗАЩИТА</div>
+   <b style="font-size:21px">${midfield}</b>
+  </div>
+  <div class="panel" style="padding:10px;text-align:center">
+   <div class="muted small">АТАКА</div>
+   <b style="font-size:21px">${attack}</b>
+  </div>
+ `;
+
+ const formation=document.getElementById("squadFormation");
+ if(formation) formation.textContent="4-3-3";
+}
+
 function render(){
  document.getElementById("sideClub").textContent=state.club;document.getElementById("welcomeTitle").textContent=state.club+" — вперёд к вершине!";document.getElementById("homeMatchName").textContent=state.club;document.getElementById("tableClub").textContent=state.club;document.getElementById("clubPageName").textContent=state.club;
  ["topMoney","statMoney","financeMoney"].forEach(id=>document.getElementById(id).textContent=fmt(state.money)+(id==="topMoney"?"":" ₽"));
