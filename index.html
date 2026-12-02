@@ -937,9 +937,9 @@ renderClubCatalog();
  </div>`;
 };
 
-document.getElementById("players").innerHTML=state.players.slice(0,11).map(renderPlayerCard).join("");
+document.getElementById("players").innerHTML=state.players.slice(0,11).map((p,i)=>renderPlayerCard(p,i)).join("");
 
-document.getElementById("benchPlayers").innerHTML=state.players.slice(11).map(renderPlayerCard).join("");
+document.getElementById("benchPlayers").innerHTML=state.players.slice(11).map((p,i)=>renderPlayerCard(p,i+11)).join("");
 
 document.getElementById("benchCount").textContent=state.players.slice(11).length+" игроков";
  const rows=[["Атлетик Сити",19],["Север",17],["Вектор",15],["Реал Порт",14],["Олимп",13],[state.club,state.played?13:10],["Шторм Юнайтед",9],["Динамо Парк",8],["Маяк",7],["Спарта",6],["Торпедо",5],["Рубин-Сити",3]];
