@@ -945,6 +945,37 @@ document.getElementById("benchCount").textContent=state.players.slice(11).length
  const rows=[["Атлетик Сити",19],["Север",17],["Вектор",15],["Реал Порт",14],["Олимп",13],[state.club,state.played?13:10],["Шторм Юнайтед",9],["Динамо Парк",8],["Маяк",7],["Спарта",6],["Торпедо",5],["Рубин-Сити",3]];
  document.getElementById("leagueRows").innerHTML=rows.sort((a,b)=>b[1]-a[1]).map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]===state.club?"<b>"+r[0]+"</b>":r[0]}</td><td>${7+(state.played?1:0)}</td><td>${3+(state.played?1:0)}</td><td>${1}</td><td>${3}</td><td><b>${r[1]+(state.played&&r[0]===state.club?3:0)}</b></td></tr>`).join("");
 }
+let selectedSquadPlayer = null;
+
+function selectSquadPlayer(index){
+ if(selectedSquadPlayer === null){
+  selectedSquadPlayer = index;
+  toast(index < 11
+   ? "Выбран игрок основы. Теперь выбери запасного."
+   : "Выбран запасной. Теперь выбери игрока основы.");
+  return;
+ }
+
+ if(selectedSquadPlayer === index){
+  selectedSquadPlayer = null;
+  toast("Выбор отменён");
+  return;
+ }
+
+ if((selectedSquadPlayer < 11) === (index < 11)){
+  selectedSquadPlayer = index;
+  toast("Выбери игрока из другой группы");
+  return;
+ }
+
+ const temp = state.players[selectedSquadPlayer];
+ state.players[selectedSquadPlayer] = state.players[index];
+ state.players[index] = temp;
+
+ selectedSquadPlayer = null;
+ persist();
+ toast("Игроки поменялись местами!");
+}
 // Каталог клубов
 function renderClubCatalog(){
  const catalog=document.getElementById("clubCatalog");
