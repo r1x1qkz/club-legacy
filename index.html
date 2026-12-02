@@ -1594,84 +1594,77 @@ function drawMatch(){
  // Goal nets
  ctx.strokeStyle="#eaf7ed";ctx.lineWidth=3;ctx.strokeRect(1,h*.42,7,h*.16);ctx.strokeRect(w-8,h*.42,7,h*.16);
  // Compact player markers
-const labelRects=[];
 for(const p of s.players){
   ctx.beginPath();
   ctx.fillStyle="#09201888";
-  ctx.ellipse(p.x+1,p.y+5,10,5,0,0,Math.PI*2);
+  ctx.ellipse(p.x+1,p.y+4,8,4,0,0,Math.PI*2);
   ctx.fill();
 
   ctx.beginPath();
   ctx.fillStyle=p.home?"#9df0c0":"#ffc978";
-  ctx.arc(p.x,p.y,9,0,Math.PI*2);
+  ctx.arc(p.x,p.y,7,0,Math.PI*2);
   ctx.fill();
 
-  ctx.lineWidth=2;
+  ctx.lineWidth=1.5;
   ctx.strokeStyle="#ffffff";
   ctx.stroke();
 
   ctx.fillStyle="#10251d";
-  ctx.font="bold 9px system-ui";
+  ctx.font="bold 8px system-ui";
   ctx.textAlign="center";
   ctx.textBaseline="middle";
   ctx.fillText(String(p.num),p.x,p.y);
 
   if(p.home){
-    const surname=p.name.split(" ").slice(-1)[0].slice(0,9);
+    const surname=p.name.split(" ").slice(-1)[0].slice(0,7);
     const line1=surname;
     const line2=p.position+" · "+p.power;
 
-    const tagW=62;
-const tagH=25;
+    const tagW=48;
+    const tagH=20;
 
-const spots=[
- [0,14],[0,-39],
- [34,-12],[-34,-12],
- [0,40],[0,-65],
- [48,15],[-48,15]
-];
+    const spots=[
+      [0,11],[0,-31],
+      [27,-10],[-27,-10],
+      [0,32],[0,-51],
+      [35,12],[-35,12]
+    ];
 
-let tagX=0;
-let tagY=0;
-let found=false;
+    let tagX=0,tagY=0,found=false;
 
-for(const [dx,dy] of spots){
- const x=Math.max(2,Math.min(w-tagW-2,p.x-tagW/2+dx));
- const y=Math.max(2,Math.min(h-tagH-2,p.y+dy));
+    for(const [dx,dy] of spots){
+      const x=Math.max(2,Math.min(w-tagW-2,p.x-tagW/2+dx));
+      const y=Math.max(2,Math.min(h-tagH-2,p.y+dy));
 
- const overlaps=labelRects.some(r=>
-  x<r.x+r.w+3 &&
-  x+tagW+3>r.x &&
-  y<r.y+r.h+3 &&
-  y+tagH+3>r.y
- );
+      const overlaps=labelRects.some(r=>
+        x<r.x+r.w+2 &&
+        x+tagW+2>r.x &&
+        y<r.y+r.h+2 &&
+        y+tagH+2>r.y
+      );
 
- if(!overlaps){
-  tagX=x;
-  tagY=y;
-  found=true;
-  break;
- }
-}
+      if(!overlaps){
+        tagX=x;
+        tagY=y;
+        found=true;
+        break;
+      }
+    }
 
-if(!found){
- tagX=Math.max(2,Math.min(w-tagW-2,p.x-tagW/2));
- tagY=Math.max(2,Math.min(h-tagH-2,p.y+14));
-}
+    if(!found) continue;
 
-labelRects.push({x:tagX,y:tagY,w:tagW,h:tagH});
+    labelRects.push({x:tagX,y:tagY,w:tagW,h:tagH});
 
-ctx.fillStyle="#10251df2";
-ctx.fillRect(tagX,tagY,tagW,tagH);
+    ctx.fillStyle="#10251df2";
+    ctx.fillRect(tagX,tagY,tagW,tagH);
 
-ctx.fillStyle="#ffffff";
-ctx.font="bold 8px system-ui";
-ctx.textAlign="center";
-ctx.fillText(line1,tagX+tagW/2,tagY+8,58);
+    ctx.fillStyle="#ffffff";
+    ctx.font="bold 7px system-ui";
+    ctx.fillText(line1,tagX+tagW/2,tagY+7,44);
 
-ctx.fillStyle="#9df0c0";
-ctx.font="bold 7px system-ui";
-ctx.fillText(line2,tagX+tagW/2,tagY+18,58);
+    ctx.fillStyle="#9df0c0";
+    ctx.font="bold 6px system-ui";
+    ctx.fillText(line2,tagX+tagW/2,tagY+15,44);
   }
 }
  // Ball
