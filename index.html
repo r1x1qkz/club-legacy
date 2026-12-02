@@ -1571,16 +1571,16 @@ function drawMatch(){
  ctx.fillStyle="#e9fff0";ctx.beginPath();ctx.arc(w/2,h/2,3,0,Math.PI*2);ctx.fill();
  // Goal nets
  ctx.strokeStyle="#eaf7ed";ctx.lineWidth=3;ctx.strokeRect(1,h*.42,7,h*.16);ctx.strokeRect(w-8,h*.42,7,h*.16);
- // Real players with names, positions and power
+ // Compact player markers
 for(const p of s.players){
   ctx.beginPath();
   ctx.fillStyle="#09201888";
-  ctx.ellipse(p.x+1,p.y+5,11,6,0,0,Math.PI*2);
+  ctx.ellipse(p.x+1,p.y+5,10,5,0,0,Math.PI*2);
   ctx.fill();
 
   ctx.beginPath();
   ctx.fillStyle=p.home?"#9df0c0":"#ffc978";
-  ctx.arc(p.x,p.y,10,0,Math.PI*2);
+  ctx.arc(p.x,p.y,9,0,Math.PI*2);
   ctx.fill();
 
   ctx.lineWidth=2;
@@ -1594,23 +1594,25 @@ for(const p of s.players){
   ctx.fillText(String(p.num),p.x,p.y);
 
   if(p.home){
-    const surname=p.name.split(" ").slice(-1)[0];
-    const label=surname+" · "+p.position+" · "+p.power;
+    const surname=p.name.split(" ").slice(-1)[0].slice(0,9);
+    const line1=surname;
+    const line2=p.position+" · "+p.power;
 
-    ctx.font="bold 9px system-ui";
-    const labelWidth=Math.min(ctx.measureText(label).width+10,105);
-    const labelY=p.y<h*.75?p.y+23:p.y-23;
+    const tagW=58;
+    const tagH=25;
+    const tagX=Math.max(2,Math.min(w-tagW-2,p.x-tagW/2));
+    const tagY=p.y<h*.72?p.y+14:p.y-tagH-14;
 
-    ctx.fillStyle="#10251dee";
-    ctx.fillRect(
-      Math.max(2,Math.min(w-labelWidth-2,p.x-labelWidth/2)),
-      labelY-7,
-      labelWidth,
-      14
-    );
+    ctx.fillStyle="#10251df2";
+    ctx.fillRect(tagX,tagY,tagW,tagH);
 
     ctx.fillStyle="#ffffff";
-    ctx.fillText(label,p.x,labelY,100);
+    ctx.font="bold 8px system-ui";
+    ctx.fillText(line1,tagX+tagW/2,tagY+8,54);
+
+    ctx.fillStyle="#9df0c0";
+    ctx.font="bold 7px system-ui";
+    ctx.fillText(line2,tagX+tagW/2,tagY+18,54);
   }
 }
  // Ball
