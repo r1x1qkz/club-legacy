@@ -1621,21 +1621,57 @@ for(const p of s.players){
     const line1=surname;
     const line2=p.position+" · "+p.power;
 
-    const tagW=58;
-    const tagH=25;
-    const tagX=Math.max(2,Math.min(w-tagW-2,p.x-tagW/2));
-    const tagY=p.y<h*.72?p.y+14:p.y-tagH-14;
+    const tagW=62;
+const tagH=25;
 
-    ctx.fillStyle="#10251df2";
-    ctx.fillRect(tagX,tagY,tagW,tagH);
+const spots=[
+ [0,14],[0,-39],
+ [34,-12],[-34,-12],
+ [0,40],[0,-65],
+ [48,15],[-48,15]
+];
 
-    ctx.fillStyle="#ffffff";
-    ctx.font="bold 8px system-ui";
-    ctx.fillText(line1,tagX+tagW/2,tagY+8,54);
+let tagX=0;
+let tagY=0;
+let found=false;
 
-    ctx.fillStyle="#9df0c0";
-    ctx.font="bold 7px system-ui";
-    ctx.fillText(line2,tagX+tagW/2,tagY+18,54);
+for(const [dx,dy] of spots){
+ const x=Math.max(2,Math.min(w-tagW-2,p.x-tagW/2+dx));
+ const y=Math.max(2,Math.min(h-tagH-2,p.y+dy));
+
+ const overlaps=labelRects.some(r=>
+  x<r.x+r.w+3 &&
+  x+tagW+3>r.x &&
+  y<r.y+r.h+3 &&
+  y+tagH+3>r.y
+ );
+
+ if(!overlaps){
+  tagX=x;
+  tagY=y;
+  found=true;
+  break;
+ }
+}
+
+if(!found){
+ tagX=Math.max(2,Math.min(w-tagW-2,p.x-tagW/2));
+ tagY=Math.max(2,Math.min(h-tagH-2,p.y+14));
+}
+
+labelRects.push({x:tagX,y:tagY,w:tagW,h:tagH});
+
+ctx.fillStyle="#10251df2";
+ctx.fillRect(tagX,tagY,tagW,tagH);
+
+ctx.fillStyle="#ffffff";
+ctx.font="bold 8px system-ui";
+ctx.textAlign="center";
+ctx.fillText(line1,tagX+tagW/2,tagY+8,58);
+
+ctx.fillStyle="#9df0c0";
+ctx.font="bold 7px system-ui";
+ctx.fillText(line2,tagX+tagW/2,tagY+18,58);
   }
 }
  // Ball
