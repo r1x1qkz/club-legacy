@@ -1207,35 +1207,53 @@ document.getElementById("benchCount").textContent=state.players.slice(11).length
 }
 let selectedSquadPlayer = null;
 
+
 function selectSquadPlayer(index){
- if(selectedSquadPlayer === null){
-  selectedSquadPlayer = index;
-  toast(index < 11
-   ? "Выбран игрок основы. Теперь выбери запасного."
-   : "Выбран запасной. Теперь выбери игрока основы.");
+ if(selectedSquadPlayer===null){
+  selectedSquadPlayer=index;
+  toast(index<11
+   ?"Выбран игрок основы. Выбери замену."
+   :"Выбран запасной. Выбери игрока основы.");
   return;
  }
 
- if(selectedSquadPlayer === index){
-  selectedSquadPlayer = null;
+ if(selectedSquadPlayer===index){
+  selectedSquadPlayer=null;
   toast("Выбор отменён");
   return;
  }
 
- if((selectedSquadPlayer < 11) === (index < 11)){
-  selectedSquadPlayer = index;
+ if((selectedSquadPlayer<11)===(index<11)){
+  selectedSquadPlayer=index;
   toast("Выбери игрока из другой группы");
   return;
  }
 
- const temp = state.players[selectedSquadPlayer];
- state.players[selectedSquadPlayer] = state.players[index];
- state.players[index] = temp;
+ const groups={
+  GK:"GK",
+  LB:"DEF",CB:"DEF",RB:"DEF",
+  CDM:"MID",CM:"MID",CAM:"MID",
+  LW:"ATT",ST:"ATT",RW:"ATT"
+ };
 
- selectedSquadPlayer = null;
+ const first=state.players[selectedSquadPlayer];
+ const second=state.players[index];
+
+ if(groups[first[1]]!==groups[second[1]]){
+  toast("Нельзя менять игроков разных линий!");
+  selectedSquadPlayer=null;
+  return;
+ }
+
+ const temp=state.players[selectedSquadPlayer];
+ state.players[selectedSquadPlayer]=state.players[index];
+ state.players[index]=temp;
+
+ selectedSquadPlayer=null;
  persist();
- toast("Игроки поменялись местами!");
+ toast("Замена выполнена!");
 }
+
 // Каталог клубов
 function renderClubCatalog(){
  const catalog=document.getElementById("clubCatalog");
