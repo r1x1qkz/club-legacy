@@ -900,10 +900,11 @@ function render(){
  document.getElementById("teamPower").textContent=state.power;document.getElementById("fans").textContent=fmt(state.fans);paintCrests();
 renderClubCatalog();
  if(document.getElementById("tacticPower")){document.getElementById("tacticPower").textContent=state.power;document.getElementById("formationSelect").value=state.formation;document.getElementById("styleSelect").value=state.playStyle;document.getElementById("tempoSelect").value=state.tempo;renderStartingEleven();renderStadium();renderLeaguePage()}
- document.getElementById("players").innerHTML=state.players.map(p=>{
+ const renderPlayerCard = p => {
  const power=Number(p[3]);
-const rarity=power>=115?["ICON","#D18B54"]:power>=110?["ELITE","#D85D78"]:power>=105?["LEGENDARY","#E5D6A0"]:power>=95?["EPIC","#8061C9"]:power>=85?["RARE","#3979C9"]:power>=75?["UNCOMMON","#39BDAA"]:["COMMON","#8296A8"];
- return `<div  class="player ${power>=115?'player-icon':power>=110?'player-elite':power>=105?'player-legendary':''}" style="border:1px solid
+ const rarity=power>=115?["ICON","#D18B54"]:power>=110?["ELITE","#D85D78"]:power>=105?["LEGENDARY","#E5D6A0"]:power>=95?["EPIC","#8061C9"]:power>=85?["RARE","#3979C9"]:power>=75?["UNCOMMON","#39BDAA"]:["COMMON","#8296A8"];
+
+ return `<div class="player ${power>=115?'player-icon':power>=110?'player-elite':power>=105?'player-legendary':''}" style="border:1px solid ${rarity[1]}">
   <div class="playerhead">
    <div>
     <div class="playername">${p[0]}</div>
@@ -918,7 +919,13 @@ const rarity=power>=115?["ICON","#D18B54"]:power>=110?["ELITE","#D85D78"]:power>
    <span>Зарплата <b>${fmt(2200+power*65)} ₽</b></span>
   </div>
  </div>`;
-}).join("");
+};
+
+document.getElementById("players").innerHTML=state.players.slice(0,11).map(renderPlayerCard).join("");
+
+document.getElementById("benchPlayers").innerHTML=state.players.slice(11).map(renderPlayerCard).join("");
+
+document.getElementById("benchCount").textContent=state.players.slice(11).length+" игроков";
  const rows=[["Атлетик Сити",19],["Север",17],["Вектор",15],["Реал Порт",14],["Олимп",13],[state.club,state.played?13:10],["Шторм Юнайтед",9],["Динамо Парк",8],["Маяк",7],["Спарта",6],["Торпедо",5],["Рубин-Сити",3]];
  document.getElementById("leagueRows").innerHTML=rows.sort((a,b)=>b[1]-a[1]).map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]===state.club?"<b>"+r[0]+"</b>":r[0]}</td><td>${7+(state.played?1:0)}</td><td>${3+(state.played?1:0)}</td><td>${1}</td><td>${3}</td><td><b>${r[1]+(state.played&&r[0]===state.club?3:0)}</b></td></tr>`).join("");
 }
