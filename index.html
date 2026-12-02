@@ -181,7 +181,20 @@ select{font:inherit}
   }
 }
 
+/* ICON PLAYER SPECIAL EFFECT */
+.player-icon{
+ animation:iconPulse 2.8s ease-in-out infinite;
+ position:relative;
+}
 
+@keyframes iconPulse{
+ 0%,100%{
+  box-shadow:0 0 5px rgba(209,139,84,.12);
+ }
+ 50%{
+  box-shadow:0 0 22px rgba(209,139,84,.38);
+ }
+}
 </style>
 </head>
 <body>
