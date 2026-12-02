@@ -181,20 +181,44 @@ select{font:inherit}
   }
 }
 
-/* ICON PLAYER SPECIAL EFFECT */
+
+/* ===== PLAYER RARITY EFFECTS ===== */
+
+/* LEGENDARY — перламутровое свечение */
+.player-legendary{
+ animation:legendaryGlow 3s ease-in-out infinite;
+}
+
+/* ELITE — розово-красное свечение */
+.player-elite{
+ animation:eliteGlow 2.5s ease-in-out infinite;
+}
+
+/* ICON — бронзовое премиальное свечение */
 .player-icon{
  animation:iconPulse 2.8s ease-in-out infinite;
  position:relative;
 }
 
-@keyframes iconPulse{
- 0%,100%{
-  box-shadow:0 0 5px rgba(209,139,84,.12);
- }
- 50%{
-  box-shadow:0 0 22px rgba(209,139,84,.38);
- }
+@keyframes legendaryGlow{
+ 0%,100%{box-shadow:0 0 5px rgba(229,214,160,.12)}
+ 50%{box-shadow:0 0 17px rgba(229,214,160,.32)}
 }
+
+@keyframes eliteGlow{
+ 0%,100%{box-shadow:0 0 5px rgba(216,93,120,.12)}
+ 50%{box-shadow:0 0 19px rgba(216,93,120,.35)}
+}
+
+@keyframes iconPulse{
+ 0%,100%{box-shadow:0 0 5px rgba(209,139,84,.12)}
+ 50%{box-shadow:0 0 24px rgba(209,139,84,.42)}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .player-legendary,.player-elite,.player-icon{animation:none}
+}
+
 </style>
 </head>
 <body>
