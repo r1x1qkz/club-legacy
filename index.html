@@ -852,6 +852,16 @@ try{
  if(state.players && state.players.length<defaultPlayers.length){
   state.players.push(...defaultPlayers.slice(state.players.length).map(p=>[...p]));
  }
+// Обновление позиций существующих футболистов
+if(Array.isArray(state.players)){
+ state.players.forEach(player=>{
+  const original=defaultPlayers.find(p=>p[0]===player[0]);
+
+  if(original && ["ВРТ","ЗАЩ","ПЗ","НАП"].includes(player[1])){
+   player[1]=original[1];
+  }
+ });
+}
 }catch(e){}
   // Регистрация игрока на сервере
 (async () => {
