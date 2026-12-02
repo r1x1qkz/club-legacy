@@ -76,7 +76,36 @@ button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
 main{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:3px 0 18px}.welcome h1{font-size:27px;margin:0 0 4px;letter-spacing:-.7px}.welcome p{color:var(--muted);margin:0}.tag{color:var(--green);font-size:12px;font-weight:800;letter-spacing:1px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.stat label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.stat strong{font-size:22px}.stat em{font-style:normal;color:var(--green);font-size:11px;margin-left:5px}
 .cols{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.panel{padding:18px;margin-bottom:14px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}
-.match{background:linear-gradient(120deg,#1d3d50,#1a2b44);border:1px solid #31546b;border-radius:16px;padding:17px;margin-bottom:13px}.matchtop{display:flex;justify-content:space-between;color:#b5c8d8;font-size:12px}.versus{display:flex;align-items:center;justify-content:space-around;text-align:center;padding:17px 0}.team{font-weight:800}.team .bigcrest{width:54px;height:58px;margin:0 auto 8px;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,90% 75%,50% 100%,10% 75%);font-size:25px;background:#78e1a4;color:#082017}.team.away .bigcrest{background:#f0b968;color:#35210a}.vs{font-weight:900;color:#9eb0c5;font-size:13px}.btn{background:var(--green);color:#082218;padding:11px 16px;border-radius:12px;font-weight:900;box-shadow:0 7px 20px #54d79425}.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}.btn.secondary{background:#263e5b;color:#eaf2fa;box-shadow:none;border:1px solid #385473}.btn.full{width:100%}
+.match{background:linear-gradient(120deg,#1d3d50,#1a2b44);border:1px solid #31546b;border-radius:16px;padding:17px;margin-bottom:13px}.matchtop{display:flex;justify-content:space-between;color:#b5c8d8;font-size:12px}.versus{display:flex;align-items:center;justify-content:space-around;text-align:center;padding:17px 0}.team{font-weight:800}.team .bigcrest{width:54px;height:58px;margin:0 auto 8px;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,90% 75%,50% 100%,10% 75%);font-size:25px;background:#78e1a4;color:#082017}.team.away .bigcrest{background:#f0b968;color:#35210a}.vs{font-weight:900;color:#9eb0c5;font-size:13px}/* ===== PREMIUM BUTTONS ===== */
+.btn{
+ background:linear-gradient(135deg,#42D6B0,#27A98F);
+ color:#071D1B;
+ padding:11px 16px;
+ border-radius:12px;
+ font-weight:900;
+ box-shadow:0 7px 20px rgba(66,214,176,.16);
+ border:1px solid rgba(66,214,176,.25);
+ transition:all .2s ease;
+}
+.btn:hover{
+ filter:brightness(1.08);
+ transform:translateY(-2px);
+ box-shadow:0 9px 24px rgba(66,214,176,.24);
+}
+.btn:active{
+ transform:scale(.97);
+}
+.btn.secondary{
+ background:linear-gradient(135deg,#1B2D45,#15243A);
+ color:#DCE8F5;
+ box-shadow:none;
+ border:1px solid #344B68;
+}
+.btn.secondary:hover{
+ background:#223953;
+ border-color:#42D6B0;
+}
+.btn.full{width:100%}
 .rowitem{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #263951}.rowitem:last-child{border:0}.rowleft{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:11px;background:#284361;display:grid;place-items:center;font-weight:900;color:#c9e6ff}.rating{background:#254b43;color:#8ef0b5;padding:5px 8px;border-radius:8px;font-weight:900;font-size:12px}
 .bar{height:7px;background:#273c56;border-radius:20px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4cc98d,#a5f2be);border-radius:20px}
 .table{width:100%;border-collapse:collapse;font-size:13px}.table th{text-align:left;color:var(--muted);font-weight:600;padding:9px 7px;border-bottom:1px solid var(--line)}.table td{padding:11px 7px;border-bottom:1px solid #22354d}.table tr:last-child td{border:0}.pos{color:var(--green);font-weight:900}
