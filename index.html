@@ -1571,13 +1571,48 @@ function drawMatch(){
  ctx.fillStyle="#e9fff0";ctx.beginPath();ctx.arc(w/2,h/2,3,0,Math.PI*2);ctx.fill();
  // Goal nets
  ctx.strokeStyle="#eaf7ed";ctx.lineWidth=3;ctx.strokeRect(1,h*.42,7,h*.16);ctx.strokeRect(w-8,h*.42,7,h*.16);
- // Players with shadows and shirt numbers
- for(const p of s.players){
-   ctx.beginPath();ctx.fillStyle="#09201855";ctx.ellipse(p.x+1,p.y+5,9,5,0,0,Math.PI*2);ctx.fill();
-   ctx.beginPath();ctx.fillStyle=p.home?"#9df0c0":"#ffc978";ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fill();
-   ctx.lineWidth=2;ctx.strokeStyle="#ffffff";ctx.stroke();
-   ctx.fillStyle="#10251d";ctx.font="bold 8px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.num),p.x,p.y+.5);
- }
+ // Real players with names, positions and power
+for(const p of s.players){
+  ctx.beginPath();
+  ctx.fillStyle="#09201888";
+  ctx.ellipse(p.x+1,p.y+5,11,6,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.fillStyle=p.home?"#9df0c0":"#ffc978";
+  ctx.arc(p.x,p.y,10,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.lineWidth=2;
+  ctx.strokeStyle="#ffffff";
+  ctx.stroke();
+
+  ctx.fillStyle="#10251d";
+  ctx.font="bold 9px system-ui";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText(String(p.num),p.x,p.y);
+
+  if(p.home){
+    const surname=p.name.split(" ").slice(-1)[0];
+    const label=surname+" · "+p.position+" · "+p.power;
+
+    ctx.font="bold 9px system-ui";
+    const labelWidth=Math.min(ctx.measureText(label).width+10,105);
+    const labelY=p.y<h*.75?p.y+23:p.y-23;
+
+    ctx.fillStyle="#10251dee";
+    ctx.fillRect(
+      Math.max(2,Math.min(w-labelWidth-2,p.x-labelWidth/2)),
+      labelY-7,
+      labelWidth,
+      14
+    );
+
+    ctx.fillStyle="#ffffff";
+    ctx.fillText(label,p.x,labelY,100);
+  }
+}
  // Ball
  ctx.beginPath();ctx.fillStyle="#fff";ctx.arc(s.ball.x,s.ball.y,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#202020";ctx.lineWidth=1;ctx.stroke();
  ctx.beginPath();ctx.fillStyle="#202020";ctx.arc(s.ball.x,s.ball.y,2,0,Math.PI*2);ctx.fill();
