@@ -1073,25 +1073,64 @@ function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state)
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
 
+
 function renderSquadPitch(){
  const pitch=document.getElementById("squadPitch");
  if(!pitch) return;
 
  const players=state.players.slice(0,11);
 
- // Расстановка 4-3-3
- const positions=[
-  [50,88],
-  [14,67],[38,70],[62,70],[86,67],
-  [25,44],[50,48],[75,44],
-  [17,18],[50,14],[83,18]
- ];
+ const layouts={
+  "4-3-3":[
+   [50,88],
+   [14,67],[38,70],[62,70],[86,67],
+   [25,44],[50,48],[75,44],
+   [17,18],[50,14],[83,18]
+  ],
+  "4-4-2":[
+   [50,88],
+   [14,67],[38,70],[62,70],[86,67],
+   [14,45],[38,48],[62,48],[86,45],
+   [38,20],[62,20]
+  ],
+  "4-2-3-1":[
+   [50,88],
+   [14,67],[38,70],[62,70],[86,67],
+   [38,57],[62,57],
+   [18,35],[50,32],[82,35],
+   [50,14]
+  ],
+  "5-3-2":[
+   [50,88],
+   [10,67],[30,72],[50,74],[70,72],[90,67],
+   [25,44],[50,48],[75,44],
+   [38,19],[62,19]
+  ]
+ };
+
+ const positions=layouts[state.formation]||layouts["4-3-3"];
+
+ const style=state.playStyle;
 
  pitch.innerHTML=players.map((p,i)=>{
-  const pos=positions[i];
-  return `<div class="squad-dot" style="left:${pos[0]}%;top:${pos[1]}%">
+  let x=positions[i][0];
+  let y=positions[i][1];
+
+  if(style==="press" && i!==0) y-=3;
+
+  if(style==="possession" && i!==0){
+   x=50+(x-50)*0.82;
+   y-=1;
+  }
+
+  if(style==="counter" && i!==0){
+   if(y<35) y+=5;
+   else if(y>60) y+=1;
+  }
+
+  return `<div class="squad-dot" style="left:${x}%;top:${y}%">
    ${p[3]}
-   <small>${p[0]}</small>
+   <small>${p[1]} · ${p[0]}</small>
   </div>`;
  }).join("");
 
@@ -1128,8 +1167,9 @@ function renderSquadPitch(){
  `;
 
  const formation=document.getElementById("squadFormation");
- if(formation) formation.textContent="4-3-3";
+ if(formation) formation.textContent=state.formation;
 }
+
 
 function render(){
  document.getElementById("sideClub").textContent=state.club;document.getElementById("welcomeTitle").textContent=state.club+" — вперёд к вершине!";document.getElementById("homeMatchName").textContent=state.club;document.getElementById("tableClub").textContent=state.club;document.getElementById("clubPageName").textContent=state.club;
