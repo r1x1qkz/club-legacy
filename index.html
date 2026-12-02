@@ -1321,6 +1321,56 @@ function buyPlayer(i){
  state.money-=p[5];state.players.push([...p.slice(0,5)]);state.power=Math.min(99,Math.round(state.players.reduce((s,x)=>s+x[3],0)/state.players.length));market.splice(i,1);persist();renderMarket();toast(p[0]+" подписан! Добро пожаловать в клуб.");
 }
 
+function autoArrangeSquad(){
+ const formations={
+  "4-3-3":[
+   ["GK"],["LB"],["CB"],["CB"],["RB"],
+   ["CDM","CM"],["CM","CDM"],["CAM","CM"],
+   ["LW"],["ST"],["RW"]
+  ],
+  "4-4-2":[
+   ["GK"],["LB"],["CB"],["CB"],["RB"],
+   ["LW","CM"],["CM","CDM"],["CM","CAM"],["RW","CM"],
+   ["ST","LW","RW"],["ST","RW","LW"]
+  ],
+  "4-2-3-1":[
+   ["GK"],["LB"],["CB"],["CB"],["RB"],
+   ["CDM","CM"],["CM","CDM"],
+   ["LW"],["CAM","CM"],["RW"],["ST"]
+  ],
+  "5-3-2":[
+   ["GK"],["LB"],["CB"],["CB"],["CB"],["RB"],
+   ["CDM","CM"],["CM","CDM"],["CAM","CM"],
+   ["ST"],["ST","LW","RW"]
+  ]
+ };
+
+ const slots=formations[state.formation]||formations["4-3-3"];
+ const pool=state.players.map(p=>[...p]);
+ const starters=[];
+
+ slots.forEach(slot=>{
+  let bestIndex=-1;
+  let bestScore=-Infinity;
+
+  pool.forEach((p,i)=>{
+   const rank=slot.indexOf(p[1]);
+   const score=(rank>=0?10000-rank*1000:0)+Number(p[3]||0);
+
+   if(score>bestScore){
+    bestScore=score;
+    bestIndex=i;
+   }
+  });
+
+  if(bestIndex>=0){
+   starters.push(pool.splice(bestIndex,1)[0]);
+  }
+ });
+
+ state.players=[...starters,...pool];
+}
+
 function setFormation(v){state.formation=v;persist();toast("Схема изменена: "+v)}
 function setStyle(v){state.playStyle=v;persist();toast("Стиль игры сохранён")}
 function setTempo(v){state.tempo=v;persist();toast("Интенсивность обновлена")}
