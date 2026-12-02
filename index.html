@@ -1371,7 +1371,12 @@ function autoArrangeSquad(){
  state.players=[...starters,...pool];
 }
 
-function setFormation(v){state.formation=v;persist();toast("Схема изменена: "+v)}
+function setFormation(v){
+ state.formation=v;
+ autoArrangeSquad();
+ persist();
+ toast("Схема изменена: "+v+" · состав обновлён");
+}
 function setStyle(v){state.playStyle=v;persist();toast("Стиль игры сохранён")}
 function setTempo(v){state.tempo=v;persist();toast("Интенсивность обновлена")}
 function renderStartingEleven(){
