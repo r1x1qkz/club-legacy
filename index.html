@@ -784,7 +784,7 @@ renderClubCatalog();
  document.getElementById("players").innerHTML=state.players.map(p=>{
  const power=Number(p[3]);
 const rarity=power>=140?["ICON","#D18B54"]:power>=125?["ELITE","#D85D78"]:power>=115?["LEGENDARY","#E5D6A0"]:power>=105?["EPIC","#8061C9"]:power>=95?["RARE","#3979C9"]:power>=85?["UNCOMMON","#39BDAA"]:["COMMON","#8296A8"];
- return `<div class="player" style="border:1px solid ${rarity[1]}88;border-left:4px solid ${rarity[1]};background:linear-gradient(135deg,${rarity[1]}18,rgba(15,23,42,.95));">
+ return `<div class="player ${power>=140?'player-icon':''}" style="border:1px solid ${rarity[1]}88;border-left:4px solid ${rarity[1]};background:linear-gradient(135deg,${rarity[1]}18,rgba(15,23,42,.95));">
   <div class="playerhead">
    <div>
     <div class="playername">${p[0]}</div>
