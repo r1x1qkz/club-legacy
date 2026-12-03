@@ -1184,7 +1184,10 @@ function sellSquadPlayer(index){
  alert("Футболист продан!");
  persist();
 }
-function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render()}
+function persist(){
+    localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));
+    render();
+}
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
 
