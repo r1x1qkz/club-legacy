@@ -1079,6 +1079,7 @@ if(Array.isArray(state.players)){
   // Регистрация игрока на сервере
 (async () => {
     const tg = window.Telegram?.WebApp;
+    gameInitData = tg?.initData || "";
 
     if (!tg?.initData) {
         console.log("Обычный браузер: гостевой режим");
