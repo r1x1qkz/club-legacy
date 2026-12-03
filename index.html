@@ -1114,7 +1114,13 @@ if (data.player && Number.isFinite(Number(data.player.balance))) {
     const player = data.player;
 
     state.money = Number(player.balance);
-
+if (player.squad_json) {
+    try {
+        state.squad = JSON.parse(player.squad_json);
+    } catch (e) {
+        console.error("Ошибка загрузки состава:", e);
+    }
+}
     state.stadium.level = Number(player.stadium_level);
     state.stadium.capacity = Number(player.stadium_capacity);
     state.stadium.ticket = Number(player.stadium_ticket);
