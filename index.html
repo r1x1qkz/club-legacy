@@ -1129,6 +1129,13 @@ if (data.player && Number.isFinite(Number(data.player.balance))) {
     }
 })();
 function fmt(n){return Math.round(n).toLocaleString("ru-RU")}
+function getPlayerPrice(p){
+ const power=Number(p[3]);
+ const age=Number(p[2]);
+ const rarityBonus=power>=110?2.2:power>=100?1.7:power>=90?1.35:1;
+ const ageBonus=age<=21?1.25:age>=30?0.8:1;
+ return Math.round((power*power*180)*rarityBonus*ageBonus/1000)*1000;
+}
 function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render()}
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
