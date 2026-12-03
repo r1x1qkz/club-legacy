@@ -1290,6 +1290,28 @@ renderClubCatalog();
 document.getElementById("players").innerHTML=state.players.slice(0,11).map((p,i)=>renderPlayerCard(p,i)).join("");
 renderSquadPitch();
 document.getElementById("transferCount").textContent=state.players.length+" / 45 игроков";
+document.getElementById("transferPlayers").innerHTML=transferMarket.map((p,i)=>{
+ const price=getPlayerPrice(p);
+ const power=Number(p[3]);
+ const rarity=power>=115?["ICON","#D18B54"]:power>=110?["ELITE","#D85D78"]:power>=105?["LEGENDARY","#E5D6A0"]:power>=95?["EPIC","#8061C9"]:power>=85?["RARE","#3979C9"]:power>=75?["UNCOMMON","#39BDAA"]:["COMMON","#8296A8"];
+
+ return `<div class="player" style="border:1px solid ${rarity[1]}">
+  <div class="playerhead">
+   <div>
+    <div class="playername">${p[0]}</div>
+    <div class="playerpos">${p[1]} · ${p[2]} лет</div>
+    <div style="font-size:10px;font-weight:800;color:${rarity[1]};margin-top:5px">${rarity[0]}</div>
+   </div>
+   <div class="rating" style="color:${rarity[1]}">${power}</div>
+  </div>
+  <div class="bar"><i style="width:${Math.min(100,p[4])}%;background:${rarity[1]}"></i></div>
+  <div class="playerstats">
+   <span>Потенциал <b>${p[4]}</b></span>
+   <span>Цена <b>${fmt(price)} ₽</b></span>
+  </div>
+  <button class="primary" onclick="buyTransferPlayer(${i})" style="width:100%;margin-top:12px">Купить</button>
+ </div>`;
+}).join("");
 document.getElementById("benchPlayers").innerHTML=state.players.slice(11).map((p,i)=>renderPlayerCard(p,i+11)).join("");
 
 document.getElementById("benchCount").textContent=state.players.slice(11).length+" игроков";
