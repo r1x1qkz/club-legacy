@@ -1136,6 +1136,29 @@ function getPlayerPrice(p){
  const ageBonus=age<=21?1.25:age>=30?0.8:1;
  return Math.round((power*power*180)*rarityBonus*ageBonus/1000)*1000;
 }
+function buyTransferPlayer(index){
+ const p=transferMarket[index];
+ if(!p)return;
+
+ if(state.players.length>=45){
+  alert("Состав заполнен! Максимум 45 игроков.");
+  return;
+ }
+
+ const price=getPlayerPrice(p);
+
+ if(state.money<price){
+  alert("Недостаточно средств!");
+  return;
+ }
+
+ state.money-=price;
+ state.players.push([...p]);
+ transferMarket.splice(index,1);
+
+ alert("Футболист подписан!");
+ persist();
+}
 function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render()}
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
