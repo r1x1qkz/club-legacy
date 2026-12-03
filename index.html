@@ -1159,6 +1159,25 @@ function buyTransferPlayer(index){
  alert("Футболист подписан!");
  persist();
 }
+function sellSquadPlayer(index){
+ if(index<11){
+  alert("Нельзя продавать игроков стартового состава!");
+  return;
+ }
+
+ const p=state.players[index];
+ if(!p)return;
+
+ const price=Math.round(getPlayerPrice(p)*0.65);
+
+ if(!confirm("Продать "+p[0]+" за "+fmt(price)+" ₽?"))return;
+
+ state.money+=price;
+ state.players.splice(index,1);
+
+ alert("Футболист продан!");
+ persist();
+}
 function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render()}
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
