@@ -1195,9 +1195,10 @@ function persist(){
             method:"POST",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({
-                initData:gameInitData,
-                squad:state.players
-            })
+    initData:gameInitData,
+    squad:state.players,
+    money:state.money
+})
         }).catch(error=>{
             console.error("Ошибка сохранения состава:",error);
         });
