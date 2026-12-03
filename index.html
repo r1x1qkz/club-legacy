@@ -1116,7 +1116,7 @@ if (data.player && Number.isFinite(Number(data.player.balance))) {
     state.money = Number(player.balance);
 if (player.squad_json) {
     try {
-        state.squad = JSON.parse(player.squad_json);
+        state.players = JSON.parse(player.squad_json);
     } catch (e) {
         console.error("Ошибка загрузки состава:", e);
     }
