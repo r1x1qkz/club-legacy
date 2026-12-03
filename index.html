@@ -1331,7 +1331,9 @@ document.getElementById("transferPlayers").innerHTML=transferMarket.map((p,i)=>{
   <button class="primary" onclick="buyTransferPlayer(${i})" style="width:100%;margin-top:12px">Купить</button>
  </div>`;
 }).join("");
-document.getElementById("benchPlayers").innerHTML=state.players.slice(11).map((p,i)=>renderPlayerCard(p,i+11)).join("");
+document.getElementById("benchPlayers").innerHTML=state.players.slice(11).map((p,i)=>{
+ return renderPlayerCard(p,i+11)+`<button class="primary" onclick="event.stopPropagation();sellSquadPlayer(${i+11})" style="width:100%;margin-top:-8px;margin-bottom:12px">Продать за ${fmt(Math.round(getPlayerPrice(p)*0.65))} ₽</button>`;
+}).join("");
 
 document.getElementById("benchCount").textContent=state.players.slice(11).length+" игроков";
  const rows=[["Атлетик Сити",19],["Север",17],["Вектор",15],["Реал Порт",14],["Олимп",13],[state.club,state.played?13:10],["Шторм Юнайтед",9],["Динамо Парк",8],["Маяк",7],["Спарта",6],["Торпедо",5],["Рубин-Сити",3]];
