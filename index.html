@@ -1669,7 +1669,7 @@ function updateMatch(){
   const stadium=state.stadium||{};
 const capacity=Number(stadium.capacity)||2000;
 const ticket=Number(stadium.ticket)||250;
-const attendance=Math.min(capacity,Math.round((state.fans||0)*0.75));
+const attendance=Math.min(capacity,Math.round((state.fans||0)*0.12));
 const ticketIncome=attendance*ticket;
 
 state.money+=ticketIncome;
