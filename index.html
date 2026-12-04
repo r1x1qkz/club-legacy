@@ -1156,6 +1156,11 @@ function persist(){
     localStorage.setItem("clubLegacySaveV4", JSON.stringify(state));
     render();
 }
+function addTestMoney(){
+    state.money += 1000000000;
+    persist();
+    toast("Начислено 1 000 000 000 ₽!");
+}
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
 
