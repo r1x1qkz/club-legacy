@@ -889,3 +889,817 @@ select{font:inherit}
  <div class="modalactions"><button class="btn secondary" onclick="closeClubModal()">Отмена</button><button class="btn" onclick="saveClub()">Сохранить</button></div></div></div>
 
 <div class="overlay" id="matchModal"><div class="modal" style="width:min(650px,100%)">
+ <div class="panelhead"><div><div class="tag">LIVE MATCH ENGINE</div><h2 style="margin-top:5px">Матч в прямом эфире</h2></div><span class="pill" id="matchClock">00:00</span></div>
+ <div class="pitch" id="pitch"><canvas id="matchCanvas" aria-label="Анимированное футбольное поле"></canvas></div>
+ <div class="scoreline"><b id="scoreHome">0</b><span id="scoreHomeName">Легаси ФК</span><span class="muted">—</span><span id="scoreAwayName">Шторм Юнайтед</span><b id="scoreAway">0</b></div>
+ <div class="commentary" id="commentary">Команды выходят на поле. Судья готов дать стартовый свисток...</div>
+ <button class="btn full" id="matchClose" style="display:none" onclick="closeMatch()">Вернуться в клуб</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+
+
+const defaultPlayers=[
+ ["Артём Волков","GK",24,68,88,36],["Максим Орлов","LB",27,64,78,36],
+ ["Илья Соколов","CB",22,66,91,36],["Денис Климов","CB",25,59,76,36],
+ ["Егор Миронов","RB",21,65,94,36],["Никита Павлов","CDM",23,69,92,36],
+ ["Роман Беляев","CM",28,56,72,36],["Кирилл Фомин","CAM",20,62,95,36],
+ ["Данил Егоров","LW",26,69,87,36],["Матвей Кузнецов","ST",23,66,93,36],
+ ["Лев Андреев","RW",19,61,98,36],["Тимур Сафин","GK",20,55,82,36],
+ ["Алексей Громов","CB",23,57,79,36],["Павел Жуков","CB",19,54,86,36],
+ ["Марк Лебедев","CM",21,60,89,36],["Степан Волков","CM",25,58,77,36],
+ ["Глеб Новиков","LW",20,62,90,36],["Дамир Каримов","ST",22,56,84,36]
+];
+const firstNames=["Александр","Максим","Артём","Марк","Даниэль","Леон","Никита","Илья","Роман","Тимур","Эрик","Лукас","Рафаэль","Давид","Матео","Нико","Томас","Виктор","Адам","Ян","Милан","Оскар","Феликс","Кирилл","Егор","Матвей","Стефан","Алекс","Павел","Денис","Глеб","Тео","Энцо","Лиам","Ноа","Микаэль"];
+const lastNames=["Волков","Орлов","Соколов","Климов","Миронов","Павлов","Беляев","Фомин","Егоров","Кузнецов","Андреев","Сафин","Громов","Жуков","Лебедев","Нильсен","Рихтер","Вега","Брандт","Коста","Рейд","Моро","Мендес","Фернандес","Вайс","Романо","Ковалёв","Сергеев","Морозов","Сильва","Перес","Ковач","Новак","Бергер","Дуарте","Каримов","Руденко","Котов","Баринов","Данилов","Гарсия","Мартинес","Росси","Беккер","Шмидт","Иванов","Петров","Смирнов"];
+const positions=["GK","LB","CB","RB","CDM","CM","CAM","LW","ST","RW"];
+const iconNames=["Аурелио Вега","Лука Монталь","Дарио Сильва","Энцо Романо","Матео Круз","Леонардо Рейес","Нико Альварес","Рафаэль Коста","Тьяго Морено","Адриан Феррер","Марко Беллини","Себастьян Роше","Элиас Нур","Джулиан Вольф","Александр Кинг"];
+const rarityColors={COMMON:"#8296A8",UNCOMMON:"#39BDAA",RARE:"#3979C9",EPIC:"#8061C9",LEGENDARY:"#E5D6A0",ELITE:"#D85D78",ICON:"#D18B54"};
+function rarityOf(power){return power>=115?"ICON":power>=110?"ELITE":power>=105?"LEGENDARY":power>=95?"EPIC":power>=85?"RARE":power>=75?"UNCOMMON":"COMMON"}
+function randomPlayer(rarity=null){
+ const ranges={COMMON:[50,74],UNCOMMON:[75,84],RARE:[85,94],EPIC:[95,104],LEGENDARY:[105,109],ELITE:[110,114],ICON:[115,120]};
+ const tier=rarity||(["COMMON","UNCOMMON","RARE","EPIC","LEGENDARY","ELITE"][Math.floor(Math.random()*6)]);
+ const [min,max]=ranges[tier]; const power=min+Math.floor(Math.random()*(max-min+1));
+ const name=tier==="ICON"?iconNames[Math.floor(Math.random()*iconNames.length)]:firstNames[Math.floor(Math.random()*firstNames.length)]+" "+lastNames[Math.floor(Math.random()*lastNames.length)];
+ const age=18+Math.floor(Math.random()*16), position=positions[Math.floor(Math.random()*positions.length)];
+ return [name,position,age,power,Math.min(120,power+5+Math.floor(Math.random()*16)),36];
+}
+function createMarket(count=12){
+ const used=new Set((state?.players||[]).map(p=>p[0]));
+ const list=[];
+ let tries=0;
+ while(list.length<count&&tries<500){
+  tries++;const p=randomPlayer();
+  if(p[3]>=115||used.has(p[0])||list.some(x=>x[0]===p[0]))continue;
+  used.add(p[0]);list.push(p);
+ }
+ return list;
+}
+let state={
+ club:"Легаси ФК",crest:"🛡️",color:"#78e1a4",money:250000,power:62,fans:1240,
+ trained:false,played:false,players:defaultPlayers.map(p=>[...p]),
+ formation:"4-3-3",playStyle:"balanced",tempo:"normal",
+ stadium:{level:1,capacity:2000,ticket:250,pitch:false,lights:false},
+ division:4,leaguePlayed:0,matchesPlayed:0,monthsElapsed:0,lastTrainingDate:"",
+ transferMarket:null
+};
+let hadSave=false;
+try{
+ const saved=JSON.parse(localStorage.getItem("clubLegacySaveV4"))||JSON.parse(localStorage.getItem("clubLegacySaveV3"));
+ if(saved){
+  hadSave=true;
+  state={...state,...saved};
+  if(state.setupComplete==null)state.setupComplete=true;
+}
+ if(!state.stadium)state.stadium={level:1,capacity:2000,ticket:250,pitch:false,lights:false};
+ if(!Array.isArray(state.players)||!state.players.length)state.players=defaultPlayers.map(p=>[...p]);
+ state.players=state.players.map(p=>{const q=[...p];if(q[5]==null)q[5]=36;else if(q[5]<=5)q[5]=q[5]*12;return q;});
+ if(!Array.isArray(state.transferMarket))state.transferMarket=createMarket(12);
+ state.transferMarket=state.transferMarket.filter(p=>Number(p[3])<115);
+ if(state.monthsElapsed==null)state.monthsElapsed=Math.floor((state.matchesPlayed||state.leaguePlayed||0)/4);
+ if(state.lastTrainingDate==null)state.lastTrainingDate="";
+ if(!Array.isArray(state.transactions))state.transactions=[];
+}catch(e){console.warn("Save migration:",e);}
+// Локальный режим игры без сервера
+(() => {
+    const tg = window.Telegram?.WebApp;
+
+    if (tg) {
+        tg.ready();
+        tg.expand();
+    }
+
+    console.log("CLUB LEGACY: локальный режим");
+})();
+
+function fmt(n){return Math.round(n).toLocaleString("ru-RU")}
+function recordTransaction(title,amount,detail="") {
+ if(!Array.isArray(state.transactions))state.transactions=[];
+ state.transactions.unshift({title,amount:Number(amount)||0,detail,date:new Date().toLocaleDateString("ru-RU")});
+ state.transactions=state.transactions.slice(0,30);
+}
+function renderFinance(){
+ const money=document.getElementById("financeMoney");if(money)money.textContent=fmt(state.money)+" ₽";
+ const list=document.getElementById("financeTransactions");
+ const rows=Array.isArray(state.transactions)?state.transactions:[];
+ if(list)list.innerHTML=rows.length?rows.slice(0,12).map(t=>`<div class="rowitem"><div class="rowleft"><div class="avatar">${t.amount>=0?"📈":"📉"}</div><div><b>${t.title}</b><div class="muted small">${t.detail||t.date||"Игровая операция"}</div></div></div><b style="color:${t.amount>=0?"var(--green)":"var(--red)"}">${t.amount>=0?"+":"−"}${fmt(Math.abs(t.amount))} ₽</b></div>`).join(""):'<div class="empty">Операций пока нет. Сыграй матч или улучши клуб.</div>';
+ const income=rows.filter(t=>t.amount>0).reduce((a,t)=>a+t.amount,0);
+ const expense=rows.filter(t=>t.amount<0).reduce((a,t)=>a+Math.abs(t.amount),0);
+ const net=income-expense;
+ const vals={financeIncome:"+"+fmt(income)+" ₽",financeExpense:"−"+fmt(expense)+" ₽",financeNet:(net>=0?"+":"−")+fmt(Math.abs(net))+" ₽",financeStatus:net>=0?"Профицит":"Дефицит"};
+ Object.entries(vals).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+}
+function getPlayerPrice(p){
+ const power=Number(p[3]),age=Number(p[2]),rarity=rarityOf(power);
+ const rarityBonus={COMMON:1,UNCOMMON:1.08,RARE:1.2,EPIC:1.4,LEGENDARY:1.65,ELITE:1.9,ICON:2.4}[rarity];
+ const ageBonus=age<=21?1.2:age>=30?.82:1;
+ return Math.max(12000,Math.round((power*power*115*rarityBonus*ageBonus)/1000)*1000);
+}
+function recalculatePower(){
+ state.power=Math.round(state.players.slice(0,11).reduce((sum,p)=>sum+Number(p[3]||0),0)/Math.max(1,Math.min(11,state.players.length)));
+}
+function buyTransferPlayer(index){
+ const p=state.transferMarket[index];if(!p)return;
+ if(rarityOf(p[3])==="ICON"||p[3]>=115){toast("ICON-футболистов нельзя купить на трансферном рынке");return;}
+ const price=getPlayerPrice(p);
+ if(state.money<price){toast("Недостаточно средств!");return;}
+ state.money-=price;recordTransaction("Покупка футболиста",-price,p[0]);state.players.push([...p]);state.transferMarket.splice(index,1);recalculatePower();
+ persist();toast(p[0]+" подписан!");
+}
+function sellSquadPlayer(index){
+ if(index<11){toast("Нельзя продавать игроков стартового состава!");return;}
+ const p=state.players[index];if(!p)return;
+ const price=Math.round(getPlayerPrice(p)*.65);
+ if(!confirm("Продать "+p[0]+" за "+fmt(price)+" ₽?"))return;
+ state.money+=price;recordTransaction("Продажа футболиста",price,p[0]);state.players.splice(index,1);recalculatePower();persist();toast("Футболист продан!");
+}
+function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render();}
+function crestText(){return state.crest||((state.club.trim()[0]||"К").toUpperCase())}
+function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
+
+
+function renderSquadPitch(){
+ const pitch=document.getElementById("squadPitch");
+ if(!pitch) return;
+
+ const players=state.players.slice(0,11);
+
+ const layouts={
+  "4-3-3":[
+   [50,88],
+   [14,67],[38,70],[62,70],[86,67],
+   [25,44],[50,48],[75,44],
+   [17,18],[50,14],[83,18]
+  ],
+  "4-4-2":[
+   [50,88],
+   [14,67],[38,70],[62,70],[86,67],
+   [14,45],[38,48],[62,48],[86,45],
+   [38,20],[62,20]
+  ],
+  "4-2-3-1":[
+   [50,88],
+   [14,67],[38,70],[62,70],[86,67],
+   [38,57],[62,57],
+   [18,35],[50,32],[82,35],
+   [50,14]
+  ],
+  "5-3-2":[
+   [50,88],
+   [10,67],[30,72],[50,74],[70,72],[90,67],
+   [25,44],[50,48],[75,44],
+   [38,19],[62,19]
+  ]
+ };
+
+ const positions=layouts[state.formation]||layouts["4-3-3"];
+
+ const style=state.playStyle;
+
+ pitch.innerHTML=players.map((p,i)=>{
+  let x=positions[i][0];
+  let y=positions[i][1];
+
+  if(style==="press" && i!==0) y-=3;
+
+  if(style==="possession" && i!==0){
+   x=50+(x-50)*0.82;
+   y-=1;
+  }
+
+  if(style==="counter" && i!==0){
+   if(y<35) y+=5;
+   else if(y>60) y+=1;
+  }
+
+  return `<div class="squad-dot" style="left:${x}%;top:${y}%">
+   ${p[3]}
+   <small>${p[1]} · ${p[0]}</small>
+  </div>`;
+ }).join("");
+
+ const avg=arr=>arr.length
+  ? Math.round(arr.reduce((sum,p)=>sum+Number(p[3]),0)/arr.length)
+  : 0;
+
+ const defense=avg(players.filter(p=>["LB","CB","RB"].includes(p[1])));
+const midfield=avg(players.filter(p=>["CDM","CM","CAM"].includes(p[1])));
+const attack=avg(players.filter(p=>["LW","ST","RW"].includes(p[1])));
+ let stats=document.getElementById("squadLinePower");
+
+ if(!stats){
+  stats=document.createElement("div");
+  stats.id="squadLinePower";
+  stats.style.cssText="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px";
+  pitch.insertAdjacentElement("afterend",stats);
+ }
+
+ stats.innerHTML=`
+  <div class="panel" style="padding:10px;text-align:center">
+   <div class="muted small">ЗАЩИТА</div>
+   <b style="font-size:21px">${defense}</b>
+  </div>
+  <div class="panel" style="padding:10px;text-align:center">
+   <div class="muted small">ПОЛУЗАЩИТА</div>
+   <b style="font-size:21px">${midfield}</b>
+  </div>
+  <div class="panel" style="padding:10px;text-align:center">
+   <div class="muted small">АТАКА</div>
+   <b style="font-size:21px">${attack}</b>
+  </div>
+ `;
+
+ const formation=document.getElementById("squadFormation");
+ if(formation) formation.textContent=state.formation;
+}
+
+
+function renewPlayerContract(index){
+ const player=state.players?.[index];if(!Array.isArray(player))return;
+ const months=Number(prompt("На сколько месяцев продлить контракт? Введите 6, 12 или 24:","12"));
+ if(![6,12,24].includes(months))return;
+ const salary=2200+Number(player[3])*65,cost=salary*months;
+ if(state.money<cost){toast("Недостаточно денег для продления контракта!");return;}
+ player[5]=Math.max(0,Number(player[5]||0))+months;state.money-=cost;recordTransaction("Продление контракта",-cost,player[0]+" · "+months+" мес.");persist();
+ toast("Контракт продлён на "+months+" мес. Стоимость: "+fmt(cost)+" ₽.");
+}
+
+
+function rarityInfo(power){const r=rarityOf(Number(power));return {name:r,color:rarityColors[r],className:r==="ICON"?"player-icon":r==="ELITE"?"player-elite":r==="LEGENDARY"?"player-legendary":""};}
+function renderPlayerCard(p,i,market=false){
+ const r=rarityInfo(p[3]),salary=2200+Number(p[3])*65,contract=Number(p[5]??36);
+ return `<div class="player ${r.className}" style="border:1px solid ${r.color}">
+  <div class="playerhead"><div><div class="playername">${p[0]}</div><div class="playerpos">${p[1]} · ${p[2]} лет</div><div style="font-size:10px;font-weight:900;letter-spacing:1px;color:${r.color};margin-top:5px">${r.name}</div></div><div class="rating" style="color:${r.color}">${p[3]}</div></div>
+  <div class="bar"><i style="width:${Math.min(100,p[4])}%;background:${r.color}"></i></div>
+  <div class="playerstats"><span>Потенциал <b>${p[4]}</b></span>${market?`<span>Цена <b>${fmt(getPlayerPrice(p))} ₽</b></span>`:`<span>Зарплата <b>${fmt(salary)} ₽/мес.</b></span><span>Контракт <b>${contract} мес.</b></span>`}</div>
+    ${market?`<button class="btn full" style="margin-top:12px" onclick="buyTransferPlayer(${i})">Подписать · ${fmt(getPlayerPrice(p))} ₽</button>`:`${contract<=2?'<div style="color:#D85D78;font-size:11px;font-weight:800;margin-top:8px">⚠ КОНТРАКТ СКОРО ИСТЕКАЕТ</div>':''}<button class="btn secondary full" style="margin-top:10px" onclick="event.stopPropagation();renewPlayerContract(${i})">Продлить контракт</button>`}
+ </div>`;
+}
+function render(){
+ const set=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=value;};
+ set("sideClub",state.club);set("welcomeTitle",state.club+" — вперёд к вершине!");
+ set("homeMatchName",state.club);set("tableClub",state.club);set("clubPageName",state.club);
+ set("clubInfoName",state.club);set("clubInfoDivision",state.division);
+ set("clubInfoFans",fmt(state.fans));set("clubInfoPower",state.power);
+ ["topMoney","statMoney","financeMoney"].forEach(id=>set(id,fmt(state.money)+(id==="topMoney"?"":" ₽")));
+ set("teamPower",state.power);set("fans",fmt(state.fans));set("tacticPower",state.power);
+ set("transferCount","Игроков: "+state.players.length);set("benchCount",state.players.slice(11).length+" игроков");
+ set("leagueMatchesCount",state.leaguePlayed||0);set("homeLeagueMatches",state.leaguePlayed||0);
+ paintCrests();
+ const formation=document.getElementById("formationSelect");if(formation)formation.value=state.formation;
+ const style=document.getElementById("styleSelect");if(style)style.value=state.playStyle;
+ const tempo=document.getElementById("tempoSelect");if(tempo)tempo.value=state.tempo;
+ const players=document.getElementById("players");if(players)players.innerHTML=state.players.slice(0,11).map((p,i)=>`<div onclick="selectSquadPlayer(${i})">${renderPlayerCard(p,i)}</div>`).join("");
+ const bench=document.getElementById("benchPlayers");if(bench)bench.innerHTML=state.players.slice(11).map((p,i)=>`<div>${renderPlayerCard(p,i+11)}<button class="btn secondary full" style="margin:8px 0 12px" onclick="sellSquadPlayer(${i+11})">Продать за ${fmt(Math.round(getPlayerPrice(p)*.65))} ₽</button></div>`).join("");
+ renderSquadPitch();renderStartingEleven();renderStadium();renderLeaguePage();renderFinance();
+ const market=document.getElementById("transferPlayers");if(market)market.innerHTML=state.transferMarket.map((p,i)=>renderPlayerCard(p,i,true)).join("")||'<div class="empty">Рынок обновляется. Сыграй ещё несколько матчей.</div>';
+ const marketMeta=document.querySelector("#page-transfers .panelhead .pill");if(marketMeta)marketMeta.textContent="Предложений: "+state.transferMarket.length;
+ const packRates=document.getElementById("dropRates");if(packRates&&!packRates.dataset.ready)renderDropRates();
+ const packResults=document.getElementById("packResults");if(packResults&&Array.isArray(state.lastPack)&&state.lastPack.length){packResults.innerHTML=state.lastPack.map(p=>{const r=rarityInfo(p[3]);return `<div class="player ${r.className}" style="border:1px solid ${r.color}"><div class="tag" style="color:${r.color}">${r.name}</div><h2 style="margin:9px 0">${p[0]}</h2><div class="playerpos">${p[1]} · ${p[2]} лет</div><div class="rating" style="display:inline-block;margin-top:10px;color:${r.color}">${p[3]} OVR</div></div>`;}).join("");}
+}
+
+let selectedSquadPlayer = null;
+
+
+function selectSquadPlayer(index){
+ if(selectedSquadPlayer===null){
+  selectedSquadPlayer=index;
+  toast(index<11
+   ?"Выбран игрок основы. Выбери замену."
+   :"Выбран запасной. Выбери игрока основы.");
+  return;
+ }
+
+ if(selectedSquadPlayer===index){
+  selectedSquadPlayer=null;
+  toast("Выбор отменён");
+  return;
+ }
+
+ if((selectedSquadPlayer<11)===(index<11)){
+  selectedSquadPlayer=index;
+  toast("Выбери игрока из другой группы");
+  return;
+ }
+
+ const groups={
+  GK:"GK",
+  LB:"DEF",CB:"DEF",RB:"DEF",
+  CDM:"MID",CM:"MID",CAM:"MID",
+  LW:"ATT",ST:"ATT",RW:"ATT"
+ };
+
+ const first=state.players[selectedSquadPlayer];
+ const second=state.players[index];
+
+ if(groups[first[1]]!==groups[second[1]]){
+  toast("Нельзя менять игроков разных линий!");
+  selectedSquadPlayer=null;
+  return;
+ }
+
+ const temp=state.players[selectedSquadPlayer];
+ state.players[selectedSquadPlayer]=state.players[index];
+ state.players[index]=temp;
+
+ selectedSquadPlayer=null;
+ persist();
+ toast("Замена выполнена!");
+}
+
+function go(page){
+  const target=document.getElementById("page-"+page);
+
+  if(!target){
+    console.error("Страница не найдена: page-"+page);
+    toast("Ошибка: страница не найдена");
+    return;
+  }
+
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  target.classList.add("active");
+
+  document.querySelectorAll(".nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2300)}
+
+let selectedCrest="🛡️";
+function openClubModal(){
+ document.getElementById("clubInput").value=state.club;
+ selectedCrest=state.crest||"🛡️";
+ document.querySelectorAll(".crest-choice").forEach(x=>x.classList.toggle("selected",x.dataset.crest===selectedCrest));
+ document.querySelectorAll(".swatch[data-color]").forEach(x=>x.classList.toggle("selected",x.dataset.color===state.color));
+ document.getElementById("clubModal").classList.add("show");
+}
+function closeClubModal(){if(!state.setupComplete){toast("Сначала создай клуб");return;}document.getElementById("clubModal").classList.remove("show");}
+document.querySelectorAll(".swatch[data-color]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".swatch[data-color]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.color=b.dataset.color;}));
+document.querySelectorAll(".crest-choice").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".crest-choice").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedCrest=b.dataset.crest;}));
+function saveClub(){
+ const n=document.getElementById("clubInput").value.trim();if(!n){toast("Введи название клуба");return;}
+ state.club=n;state.crest=selectedCrest;state.setupComplete=true;
+ document.getElementById("clubModal").classList.remove("show");persist();toast("Клуб создан! Добро пожаловать.");
+}
+function train(){
+ const today=new Date().toISOString().slice(0,10);
+ if(state.lastTrainingDate===today){toast("Команда уже тренировалась сегодня");return;}
+ if(state.money<3500){toast("Недостаточно денег на тренировку");return;}
+ state.lastTrainingDate=today;state.trained=true;state.money-=3500;recordTransaction("Тренировка команды",-3500,"Ежедневная тренировка");
+ state.players.forEach(p=>{if(Math.random()>.72)p[3]=Math.min(120,Number(p[3])+1);});
+ recalculatePower();
+ persist();toast("Тренировка завершена!");
+}
+function autoArrangeSquad(){
+ const formations={
+  "4-3-3":[
+   ["GK"],["LB"],["CB"],["CB"],["RB"],
+   ["CDM","CM"],["CM","CDM"],["CAM","CM"],
+   ["LW"],["ST"],["RW"]
+  ],
+  "4-4-2":[
+   ["GK"],["LB"],["CB"],["CB"],["RB"],
+   ["LW","CM"],["CM","CDM"],["CM","CAM"],["RW","CM"],
+   ["ST","LW","RW"],["ST","RW","LW"]
+  ],
+  "4-2-3-1":[
+   ["GK"],["LB"],["CB"],["CB"],["RB"],
+   ["CDM","CM"],["CM","CDM"],
+   ["LW"],["CAM","CM"],["RW"],["ST"]
+  ],
+  "5-3-2":[
+   ["GK"],["LB"],["CB"],["CB"],["CB"],["RB"],
+   ["CDM","CM"],["CM","CDM"],["CAM","CM"],
+   ["ST"],["ST","LW","RW"]
+  ]
+ };
+
+ const slots=formations[state.formation]||formations["4-3-3"];
+ const pool=state.players.map(p=>[...p]);
+ const starters=[];
+
+ slots.forEach(slot=>{
+  let bestIndex=-1;
+  let bestScore=-Infinity;
+
+  pool.forEach((p,i)=>{
+   const rank=slot.indexOf(p[1]);
+   const score=(rank>=0?10000-rank*1000:0)+Number(p[3]||0);
+
+   if(score>bestScore){
+    bestScore=score;
+    bestIndex=i;
+   }
+  });
+
+  if(bestIndex>=0){
+   starters.push(pool.splice(bestIndex,1)[0]);
+  }
+ });
+
+ state.players=[...starters,...pool];
+}
+
+function setFormation(v){
+ state.formation=v;
+ autoArrangeSquad();
+ persist();
+ toast("Схема изменена: "+v+" · состав обновлён");
+}
+function setStyle(v){state.playStyle=v;persist();toast("Стиль игры сохранён")}
+function setTempo(v){state.tempo=v;persist();toast("Интенсивность обновлена")}
+function renderStartingEleven(){
+ const el=document.getElementById("startingEleven");
+ if(!el)return;
+
+ const positions=["ВРТ","ЗАЩ","ЗАЩ","ЗАЩ","ЗАЩ","ПЗ","ПЗ","ПЗ","НАП","НАП","НАП"];
+
+ el.innerHTML=state.players.slice(0,11).map((p,i)=>`
+  <div class="tactic-player">
+   <span><b>${i+1}.</b> ${p[0]} <span class="muted">(${p[1]})</span></span>
+   <span class="rating">${p[3]}</span>
+  </div>
+ `).join("");
+
+ const hints={
+  "4-3-3":"Три нападающих усиливают давление впереди.",
+  "4-4-2":"Две линии по четыре игрока дают баланс.",
+  "4-2-3-1":"Два опорных полузащитника помогают контролировать центр.",
+  "5-3-2":"Пять защитников делают команду устойчивее сзади."
+ };
+
+ document.getElementById("tacticHint").textContent=hints[state.formation]||"Тактика сохранена.";
+}
+function renderStadium(){
+ if(!document.getElementById("stadiumCapacity"))return;
+ const s=state.stadium;document.getElementById("stadiumName").textContent="Стадион «"+state.club+"»";
+ document.getElementById("stadiumLevel").textContent=s.level;document.getElementById("stadiumCapacity").textContent=fmt(s.capacity);
+ document.getElementById("capacityStat").textContent=fmt(s.capacity);document.getElementById("attendanceStat").textContent=fmt(Math.min(s.capacity,Math.round(state.fans*.72)));
+ document.getElementById("ticketStat").textContent=fmt(s.ticket)+" ₽";
+ document.getElementById("gateStat").textContent=fmt(Math.min(s.capacity,Math.round(state.fans*.72))*s.ticket)+" ₽";
+}
+
+function upgradeStadium(kind) {
+    const upgrades = {
+        stand: {
+            cost: 80000,
+            apply: () => {
+                state.stadium.capacity += 500;
+                state.stadium.level += 1;
+            }
+        },
+        pitch: {
+            cost: 45000,
+            apply: () => {
+                state.stadium.pitch = true;
+            }
+        },
+        lights: {
+            cost: 60000,
+            apply: () => {
+                state.stadium.lights = true;
+            }
+        }
+    };
+
+    const upgrade = upgrades[kind === "seats" ? "stand" : kind];
+
+    if (!upgrade) return;
+
+    if (kind === "pitch" && state.stadium.pitch) {
+        toast("Качественный газон уже установлен");
+        return;
+    }
+
+    if (kind === "lights" && state.stadium.lights) {
+        toast("Освещение уже установлено");
+        return;
+    }
+
+    if (state.money < upgrade.cost) {
+        toast("Недостаточно денег!");
+        return;
+    }
+
+    state.money -= upgrade.cost;
+    recordTransaction("Улучшение стадиона",-upgrade.cost,kind);
+    upgrade.apply();
+
+    persist();
+    toast("Стадион улучшен!");
+}
+
+function renderLeaguePage(){
+ const body=document.getElementById("leagueFullRows");if(!body)return;
+ const played=Number(state.leaguePlayed||0);
+ const names=["Атлетик Сити","Север","Вектор","Реал Порт","Олимп",state.club,"Шторм Юнайтед","Динамо Парк","Маяк","Спарта","Торпедо","Рубин-Сити"];
+ const rows=names.map((name,i)=>({name,pts:(11-i)*2+(name===state.club?played*3:0),p:name===state.club?played:Math.floor(played*.8),w:name===state.club?Math.floor(played*.5):Math.floor(played*.42),d:Math.floor(played*.2),l:Math.floor(played*.3)})).sort((a,b)=>b.pts-a.pts);
+ body.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name===state.club?"<b>"+r.name+"</b>":r.name}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td class="pos">${r.pts}</td></tr>`).join("");
+ const div=document.getElementById("divisionNumber");if(div)div.textContent=state.division;
+ const fixtures=document.getElementById("fixturesList");if(fixtures)fixtures.innerHTML=["Север — Вектор","Реал Порт — Олимп","Шторм Юнайтед — Динамо Парк","Маяк — Спарта",state.club+" — Атлетик Сити"].map((f,i)=>`<div class="rowitem"><span><b>Матч ${played+i+1}</b> · ${f}</span><span class="muted small">${i===0?"Следующий":"В расписании"}</span></div>`).join("");
+}
+
+
+const PACKS={
+ starter:{title:"STARTER",cost:43000,odds:[["COMMON",45],["UNCOMMON",35],["RARE",20]]},
+ pro:{title:"PRO",cost:81000,odds:[["UNCOMMON",35],["RARE",35],["EPIC",30]]},
+ elite:{title:"ELITE",cost:160000,odds:[["EPIC",70],["LEGENDARY",30]]},
+ legacy:{title:"LEGACY",cost:230000,odds:[["LEGENDARY",95.11],["ELITE",4],["ICON",0.89]]}
+};
+function renderDropRates(){
+ const el=document.getElementById("dropRates");if(!el)return;
+ el.innerHTML=Object.entries(PACKS).map(([key,pack])=>`<div style="margin:14px 0;padding:13px;background:#102036;border:1px solid #2b405c;border-radius:12px"><b>${pack.title}</b><div class="muted small" style="margin:5px 0 9px">Цена: ${fmt(pack.cost)} ₽ · 2 игрока</div>${pack.odds.map(([rarity,chance])=>`<div class="rowitem"><span style="color:${rarityColors[rarity]};font-weight:800">${rarity}</span><b>${chance}%</b></div>`).join("")}</div>`).join("");
+ el.dataset.ready="1";
+}
+function toggleDropRates(){const el=document.getElementById("dropRates");if(!el)return;renderDropRates();el.style.display=el.style.display==="none"?"block":"none";}
+function rollRarity(pack){
+ const roll=Math.random()*100;let sum=0;
+ for(const [rarity,chance] of pack.odds){sum+=chance;if(roll<sum)return rarity;}
+ return pack.odds[pack.odds.length-1][0];
+}
+function openPack(key){
+ const pack=PACKS[key];if(!pack)return;
+ if(state.money<pack.cost){toast("Недостаточно денег для этого пака");return;}
+ state.money-=pack.cost;recordTransaction("Покупка пака",-pack.cost,pack.title);
+ const pulled=[randomPlayer(rollRarity(pack)),randomPlayer(rollRarity(pack))];
+ pulled.forEach(p=>{p[5]=36;state.players.push(p);});recalculatePower();
+ state.lastPack=pulled.map(p=>[...p]);
+ persist();
+ const result=document.getElementById("packResults");
+ if(result)result.innerHTML=pulled.map(p=>{const r=rarityInfo(p[3]);return `<div class="player ${r.className}" style="border:1px solid ${r.color}"><div class="tag" style="color:${r.color}">${r.name}</div><h2 style="margin:9px 0">${p[0]}</h2><div class="playerpos">${p[1]} · ${p[2]} лет</div><div class="rating" style="display:inline-block;margin-top:10px;color:${r.color}">${p[3]} OVR</div></div>`;}).join("");
+ toast("Пак "+pack.title+" открыт! Получено 2 футболиста.");
+}
+
+let matchTimer=null, matchFrame=null, matchState=null;
+function setupCanvas(){
+ const canvas=document.getElementById("matchCanvas"), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ return {canvas,ctx,w:rect.width,h:rect.height};
+}
+function createMatchState(){
+ const {w,h}=setupCanvas();
+
+ const formations={
+  "4-3-3":[
+   [.08,.5],
+   [.23,.15],[.23,.38],[.23,.62],[.23,.85],
+   [.43,.28],[.43,.5],[.43,.72],
+   [.66,.22],[.69,.5],[.66,.78]
+  ],
+  "4-4-2":[
+   [.08,.5],
+   [.23,.15],[.23,.38],[.23,.62],[.23,.85],
+   [.43,.15],[.43,.38],[.43,.62],[.43,.85],
+   [.69,.38],[.69,.62]
+  ],
+  "4-2-3-1":[
+   [.08,.5],
+   [.23,.15],[.23,.38],[.23,.62],[.23,.85],
+   [.40,.38],[.40,.62],
+   [.59,.20],[.59,.5],[.59,.80],
+   [.76,.5]
+  ],
+  "5-3-2":[
+   [.08,.5],
+   [.21,.10],[.21,.30],[.21,.5],[.21,.70],[.21,.90],
+   [.43,.25],[.43,.5],[.43,.75],
+   [.69,.38],[.69,.62]
+  ]
+ };
+
+ const homeFormation=formations[state.formation]||formations["4-3-3"];
+ const awayFormation=formations["4-3-3"].map(([x,y])=>[1-x,1-y]);
+
+ const homePlayers=state.players.slice(0,11).map((p,i)=>({
+  x:homeFormation[i][0]*w,
+  y:homeFormation[i][1]*h,
+  tx:homeFormation[i][0]*w,
+  ty:homeFormation[i][1]*h,
+  home:true,
+  num:i+1,
+  team:0,
+  name:p[0],
+  position:p[1],
+  power:p[3]
+ }));
+
+ const awayPlayers=awayFormation.map(([x,y],i)=>({
+  x:x*w,y:y*h,tx:x*w,ty:y*h,
+  home:false,num:i+1,team:1
+ }));
+
+ return {
+  w,h,
+  players:[...homePlayers,...awayPlayers],
+  ball:{x:w*.5,y:h*.5,tx:w*.5,ty:h*.5,owner:10},
+  minute:0,home:0,away:0,
+  nextEvent:3+Math.floor(Math.random()*3),
+  lastTouch:0,
+  finished:false,
+  comment:"Свисток! Команды начинают матч. Игроки занимают свои позиции."
+ };
+}
+function drawMatch(){
+ if(!matchState)return;
+ const s=matchState,{w,h}=s,canvas=document.getElementById("matchCanvas"),ctx=canvas.getContext("2d");
+ ctx.clearRect(0,0,w,h);
+ // Pitch and markings
+ ctx.fillStyle="#287d52";ctx.fillRect(0,0,w,h);
+ for(let i=0;i<8;i++){ctx.fillStyle=i%2?"#2d8959":"#26784e";ctx.fillRect(i*w/8,0,w/8,h)}
+ ctx.strokeStyle="#d8f2df";ctx.lineWidth=2;ctx.strokeRect(8,8,w-16,h-16);
+ ctx.beginPath();ctx.moveTo(w/2,8);ctx.lineTo(w/2,h-8);ctx.stroke();
+ ctx.beginPath();ctx.arc(w/2,h/2,Math.min(h*.17,43),0,Math.PI*2);ctx.stroke();
+ ctx.strokeRect(8,h*.29,w*.15,h*.42);ctx.strokeRect(w*.85,h*.29,w*.15,h*.42);
+ ctx.strokeRect(8,h*.40,w*.055,h*.20);ctx.strokeRect(w*.945,h*.40,w*.055,h*.20);
+ ctx.fillStyle="#e9fff0";ctx.beginPath();ctx.arc(w/2,h/2,3,0,Math.PI*2);ctx.fill();
+ // Goal nets
+ ctx.strokeStyle="#eaf7ed";ctx.lineWidth=3;ctx.strokeRect(1,h*.42,7,h*.16);ctx.strokeRect(w-8,h*.42,7,h*.16);
+const labelRects=[];
+ // Compact player markers
+for(const p of s.players){
+  ctx.beginPath();
+  ctx.fillStyle="#09201888";
+  ctx.ellipse(p.x+1,p.y+4,8,4,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.fillStyle=p.home?"#9df0c0":"#ffc978";
+  ctx.arc(p.x,p.y,7,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.lineWidth=1.5;
+  ctx.strokeStyle="#ffffff";
+  ctx.stroke();
+
+  ctx.fillStyle="#10251d";
+  ctx.font="bold 8px system-ui";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText(String(p.num),p.x,p.y);
+
+  if(p.home){
+    const surname=p.name.split(" ").slice(-1)[0].slice(0,7);
+    const line1=surname;
+    const line2=p.position+" · "+p.power;
+
+    const tagW=48;
+    const tagH=20;
+
+    const spots=[
+      [0,11],[0,-31],
+      [27,-10],[-27,-10],
+      [0,32],[0,-51],
+      [35,12],[-35,12]
+    ];
+
+    let tagX=0,tagY=0,found=false;
+
+    for(const [dx,dy] of spots){
+      const x=Math.max(2,Math.min(w-tagW-2,p.x-tagW/2+dx));
+      const y=Math.max(2,Math.min(h-tagH-2,p.y+dy));
+
+      const overlaps=labelRects.some(r=>
+        x<r.x+r.w+2 &&
+        x+tagW+2>r.x &&
+        y<r.y+r.h+2 &&
+        y+tagH+2>r.y
+      );
+
+      if(!overlaps){
+        tagX=x;
+        tagY=y;
+        found=true;
+        break;
+      }
+    }
+
+    if(!found) continue;
+
+    labelRects.push({x:tagX,y:tagY,w:tagW,h:tagH});
+
+    ctx.fillStyle="#10251df2";
+    ctx.fillRect(tagX,tagY,tagW,tagH);
+
+    ctx.fillStyle="#ffffff";
+    ctx.font="bold 7px system-ui";
+    ctx.fillText(line1,tagX+tagW/2,tagY+7,44);
+
+    ctx.fillStyle="#9df0c0";
+    ctx.font="bold 6px system-ui";
+    ctx.fillText(line2,tagX+tagW/2,tagY+15,44);
+  }
+}
+ // Ball
+ ctx.beginPath();ctx.fillStyle="#fff";ctx.arc(s.ball.x,s.ball.y,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#202020";ctx.lineWidth=1;ctx.stroke();
+ ctx.beginPath();ctx.fillStyle="#202020";ctx.arc(s.ball.x,s.ball.y,2,0,Math.PI*2);ctx.fill();
+}
+function moveToward(obj, speed){
+ const dx=obj.tx-obj.x,dy=obj.ty-obj.y,d=Math.hypot(dx,dy);
+ if(d>1){obj.x+=dx/d*Math.min(speed,d);obj.y+=dy/d*Math.min(speed,d)}
+}
+function choosePass(owner){
+ const p=matchState.players[owner],team=matchState.players.filter(x=>x.team===p.team);
+ const forward=p.team===0?1:-1;
+ let candidates=team.filter(x=>x!==p).sort((a,b)=>{
+  const score=x=>Math.abs(x.y-p.y)*.45-(x.x-p.x)*forward*.25+Math.random()*12;
+  return score(a)-score(b);
+ });
+ return candidates[Math.floor(Math.random()*Math.min(4,candidates.length))]||p;
+}
+function updateMatch(){
+ const s=matchState;if(!s||s.finished)return;
+ s.minute++;
+ const owner=s.players[s.ball.owner], attackingRight=owner.team===0;
+ // Each player moves toward a formation point shifted toward the ball.
+ s.players.forEach(p=>{
+   const baseX=(p.num===1?.08:p.num<=5?.20:p.num<=9?.39:.60)*(p.home?1:-1);
+   const bx=p.home?baseX:1-baseX;
+   const by=(p.num===1?.5:p.num<=5?.18+(p.num-2)*.16:p.num<=9?.18+(p.num-6)*.16:.34+(p.num-10)*.30);
+   const shift=(p.home?1:-1)*Math.max(-.12,Math.min(.12,(s.ball.x/s.w-.5)*.24));
+   p.tx=Math.max(12,Math.min(s.w-12,(bx+shift)*s.w));
+   p.ty=Math.max(12,Math.min(s.h-12,(by+(s.ball.y/s.h-.5)*.12)*s.h));
+   if(p===owner){p.tx=s.ball.x;p.ty=s.ball.y}
+   moveToward(p,1.8);
+ });
+ // Ball action: carry, pass, tackle or shoot.
+ if(s.minute>=s.nextEvent){
+   const attacking=owner.team===0;
+   const nearGoal=attacking?s.ball.x>s.w*.76:s.ball.x<s.w*.24;
+   const powerAdv=state.power-62;
+   const shotChance=nearGoal?0.34+powerAdv*.008:0.08;
+   const roll=Math.random();
+   if(roll<shotChance){
+     const goalChance=Math.max(.08,Math.min(.58,.22+powerAdv*.012));
+     if(Math.random()<goalChance){
+       if(attacking)s.home++;else s.away++;
+       s.comment=attacking?"ГООООЛ! Точная комбинация завершилась ударом в сетку!":"Гол соперника. Защита не успела накрыть удар!";
+       s.ball.x=attacking?s.w-10:10;s.ball.y=s.h*.5;
+     }else{
+       s.comment=attacking?"Удар по воротам! Вратарь соперника вытаскивает мяч!":"Соперник бьёт — наш голкипер спасает команду!";
+       s.ball.x=attacking?s.w*.82:s.w*.18;s.ball.y=s.h*(.25+Math.random()*.5);
+     }
+     s.ball.owner=attacking?21:10;
+   }else if(roll<.76){
+     const target=choosePass(s.ball.owner);
+     s.comment=attacking?"Хороший пас! Команда разыгрывает мяч и ищет свободную зону.":"Соперник переводит мяч на фланг. Нужно внимательнее в обороне!";
+     s.ball.owner=s.players.indexOf(target);
+   }else{
+     const opponent=s.players.filter(p=>p.team!==owner.team).sort((a,b)=>Math.hypot(a.x-s.ball.x,a.y-s.ball.y)-Math.hypot(b.x-s.ball.x,b.y-s.ball.y))[0];
+     s.ball.owner=s.players.indexOf(opponent);s.comment="Перехват! Мяч переходит к "+(opponent.team===0?state.club:"Шторм Юнайтед")+".";
+   }
+   s.nextEvent=s.minute+2+Math.floor(Math.random()*5);
+   document.getElementById("commentary").textContent=s.comment;
+   document.getElementById("scoreHome").textContent=s.home;document.getElementById("scoreAway").textContent=s.away;
+ }
+ const current=s.players[s.ball.owner];
+ s.ball.tx=current.x+(current.team===0?12:-12);s.ball.ty=current.y+Math.sin(s.minute*.6)*5;
+ moveToward(s.ball,3.8);
+ document.getElementById("matchClock").textContent=String(Math.floor(s.minute)).padStart(2,"0")+":00";
+ drawMatch();
+ if(s.minute>=90){
+   s.finished=true;clearInterval(matchTimer);cancelAnimationFrame(matchFrame);
+   state.played=false;
+   state.matchesPlayed=(state.matchesPlayed||0)+1;
+   state.leaguePlayed=(state.leaguePlayed||0)+1;
+   const outcome=s.home-s.away;
+   if(outcome>0){state.money+=18000;recordTransaction("Награда за победу",18000,"Матч · "+s.home+":"+s.away);state.fans+=45;state.power=Math.min(99,state.power+1);s.comment="Финальный свисток! Победа "+s.home+":"+s.away+". Билеты принесли клубу 18 000 ₽."}
+   else if(outcome===0){state.money+=9000;recordTransaction("Награда за ничью",9000,"Матч · "+s.home+":"+s.away);state.fans+=12;s.comment="Финальный свисток! Ничья "+s.home+":"+s.away+". Клуб заработал 9 000 ₽."}
+   else{state.money+=5000;recordTransaction("Награда за поражение",5000,"Матч · "+s.home+":"+s.away);s.comment="Финальный свисток. Поражение "+s.home+":"+s.away+". За матч клуб получил 5 000 ₽."}
+   if((state.matchesPlayed||0)%4===0){
+     state.monthsElapsed=(state.monthsElapsed||0)+1;
+     const payroll=state.players.reduce((sum,p)=>sum+2200+Number(p[3])*65,0);
+     state.money-=payroll;recordTransaction("Месячные зарплаты",-payroll,"Зарплаты футболистов");
+     state.players.forEach(p=>{p[5]=Math.max(0,Number(p[5]??36)-1);});
+     s.comment+=" Зарплаты за месяц: −"+fmt(payroll)+" ₽.";
+   }
+   if((state.matchesPlayed||0)%3===0){
+     state.transferMarket=createMarket(12);
+     s.comment+=" Трансферный рынок обновил предложения.";
+   }
+   document.getElementById("commentary").textContent=s.comment;document.getElementById("matchClose").style.display="block";
+   document.querySelector(".matchtop span:last-child").textContent="МАТЧ ЗАВЕРШЁН";document.querySelector(".match .btn").textContent="Матч завершён";persist();
+ }
+}
+function playMatch(){
+
+ document.getElementById("matchModal").classList.add("show");document.getElementById("matchClose").style.display="none";
+ document.getElementById("scoreHome").textContent="0";document.getElementById("scoreAway").textContent="0";document.getElementById("scoreHomeName").textContent=state.club;
+ matchState=createMatchState();
+ const bonus=(state.formation==="4-3-3"&&state.playStyle==="press")?2:(state.formation==="5-3-2"?1:0);
+ matchState.home=Math.min(99,matchState.home+bonus);
+ document.getElementById("commentary").textContent="Схема "+state.formation+" · "+({"balanced":"сбалансированная игра","press":"высокий прессинг","possession":"контроль мяча","counter":"контратаки"}[state.playStyle])+". "+matchState.comment;drawMatch();
+ if(matchTimer)clearInterval(matchTimer);matchTimer=setInterval(updateMatch,500);
+}
+
+function closeMatch(){document.getElementById("matchModal").classList.remove("show");if(matchTimer)clearInterval(matchTimer);if(matchFrame)cancelAnimationFrame(matchFrame);matchState=null;}
+window.addEventListener("resize",()=>{if(matchState&&!matchState.finished){const old=matchState;const fresh=createMatchState();fresh.minute=old.minute;fresh.home=old.home;fresh.away=old.away;fresh.ball=old.ball;fresh.players=old.players;matchState=fresh;drawMatch();}});
+
+render();
+if(!state.setupComplete){openClubModal();const cancel=document.querySelector("#clubModal .modalactions .secondary");if(cancel)cancel.style.display="none";}
+
+</script>
+</body></html>
