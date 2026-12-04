@@ -1338,6 +1338,7 @@ renderClubCatalog();
    <span>Потенциал <b>${p[4]}</b></span>
    <span>Зарплата <b>${fmt(2200+power*65)} ₽</b></span>
    <span>Контракт <b>${state.contracts?.[i] ?? 3} сезона</b></span>
+  <button class="primary" onclick="event.stopPropagation();renewPlayerContract(${i})" style="width:100%;margin-top:10px">Продлить контракт</button>
   </div>
  </div>`;
 };
