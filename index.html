@@ -1334,11 +1334,11 @@ renderClubCatalog();
    <div class="rating" style="color:${rarity[1]}">${power}</div>
   </div>
   <div class="bar"><i style="width:${Math.min(100,p[4])}%;background:${rarity[1]}"></i></div>
-  <div class="playerstats">
-   <span>Потенциал <b>${p[4]}</b></span>
-   <span>Зарплата <b>${fmt(2200+power*65)} ₽</b></span>
-  </div>
- </div>`;
+ <div class="playerstats">
+ <span>Потенциал <b>${p[4]}</b></span>
+ <span>Зарплата <b>${fmt(2200+power*65)} ₽</b></span>
+ <span>Контракт <b>${state.contracts[i]} сезона</b></span>
+</div>
 };
 
 document.getElementById("players").innerHTML=state.players.slice(0,11).map((p,i)=>renderPlayerCard(p,i)).join("");
