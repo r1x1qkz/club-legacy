@@ -1075,6 +1075,16 @@ if(Array.isArray(state.players)){
   }
  });
 }
+// Инициализация контрактов футболистов
+if(!state.contracts) state.contracts={};
+
+if(Array.isArray(state.players)){
+ state.players.forEach((player,i)=>{
+  if(state.contracts[i]===undefined){
+   state.contracts[i]=3;
+  }
+ });
+}
 }catch(e){}
   // Регистрация игрока на сервере
 (async () => {
