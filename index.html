@@ -1680,6 +1680,9 @@ recordTransaction("Доход от билетов",ticketIncome,"Посещае�
    if((state.matchesPlayed||0)%4===0){
      state.monthsElapsed=(state.monthsElapsed||0)+1;
      const payroll=state.players.reduce((sum,p)=>sum+2200+Number(p[3])*65,0);
+    const sponsorIncome=30000+Math.max(0,Number(state.power||0)-50)*300;
+state.money+=sponsorIncome;
+recordTransaction("Спонсорская выплата",sponsorIncome,"Спонсор клуба · ежемесячный доход");
      state.money-=payroll;recordTransaction("Месячные зарплаты",-payroll,"Зарплаты футболистов");
      state.players.forEach(p=>{p[5]=Math.max(0,Number(p[5]??36)-1);});
      s.comment+=" Зарплаты за месяц: −"+fmt(payroll)+" ₽.";
