@@ -832,17 +832,50 @@ select{font:inherit}
 </section>
 
 <section class="page" id="page-club">
- <div class="welcome"><div><div class="tag">ТВОЯ ОРГАНИЗАЦИЯ</div><h1>Управление клубом</h1><p>Создай собственную футбольную историю.</p></div><button class="btn" onclick="openClubModal()">Изменить клуб</button></div>
- <div class="panel"><div style="display:flex;align-items:center;gap:18px"><div class="crest" style="width:72px;height:80px;font-size:32px" id="largeCrest">Л</div><div><h2 id="clubPageName" style="font-size:22px">Легаси ФК</h2><div class="muted">Основан в 2026 году · Любительская лига</div></div></div><div class="notice">💡 Совет: начни с тренировок и стабильных результатов. После повышения в дивизионе откроются новые источники дохода.</div></div>
- <div class="panel"><div class="panelhead"><h2>Развитие инфраструктуры</h2><span class="muted small">СКОРО В ИГРЕ</span></div><div class="actiongrid"><div class="action">🏟️<b>Стадион</b><small>Вместимость и комфорт</small></div><div class="action">🎓<b>Академия</b><small>Будущие звёзды клуба</small></div><div class="action">🏋️<b>Тренировочная база</b><small>Рост характеристик</small></div></div></div>
-<div class="panel">
-  <div class="panelhead">
-    <h2>Клубы мира</h2>
-    <span class="muted small">30 КОМАНД</span>
+
+  <div class="welcome">
+    <div>
+      <div class="tag">CLUB LEGACY · MY CLUB</div>
+      <h1>Мой клуб</h1>
+      <p>Создай собственную футбольную историю.</p>
+    </div>
+    <button class="btn" onclick="openClubModal()">Изменить клуб</button>
   </div>
-  <p class="muted small">Выбирай футбольную идентичность своей команды.</p>
-  <div id="clubCatalog" class="playerlist"></div>
-</div>
+
+  <div class="panel">
+    <div style="display:flex;align-items:center;gap:18px">
+      <div class="crest" style="width:82px;height:90px;font-size:36px" id="largeCrest">Л</div>
+      <div>
+        <h2 id="clubPageName" style="font-size:24px">Легаси ФК</h2>
+        <div class="muted">Основан в 2026 году</div>
+        <div class="tag" style="margin-top:8px">ТВОЯ ФУТБОЛЬНАЯ ИСТОРИЯ</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panelhead">
+      <h2>Информация о клубе</h2>
+      <span class="pill">CLUB PROFILE</span>
+    </div>
+    <div class="rowitem">
+      <span class="muted">Название</span>
+      <b id="clubInfoName">Легаси ФК</b>
+    </div>
+    <div class="rowitem">
+      <span class="muted">Дивизион</span>
+      <b id="clubInfoDivision">4</b>
+    </div>
+    <div class="rowitem">
+      <span class="muted">Болельщики</span>
+      <b id="clubInfoFans">1 240</b>
+    </div>
+    <div class="rowitem">
+      <span class="muted">Сила клуба</span>
+      <b id="clubInfoPower">62</b>
+    </div>
+  </div>
+
 </section>
 
 <section class="page" id="page-transfers">
