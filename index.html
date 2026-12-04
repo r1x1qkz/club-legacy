@@ -1313,7 +1313,38 @@ const attack=avg(players.filter(p=>["LW","ST","RW"].includes(p[1])));
  if(formation) formation.textContent=state.formation;
 }
 
+function renewPlayerContract(index){
+ const player=state.players?.[index];
 
+ if(!Array.isArray(player)) return;
+
+ const seasons=Number(prompt(
+  "На сколько сезонов продлить контракт? Введите 1, 2 или 3:",
+  "1"
+ ));
+
+ if(![1,2,3].includes(seasons)) return;
+
+ const salary=2200+Number(player[3])*65;
+ const cost=salary*8*seasons;
+
+ if(state.money<cost){
+  alert("Недостаточно денег для продления контракта!");
+  return;
+ }
+
+ const current=Number(player[5] ?? 3);
+
+ player[5]=current+seasons;
+ state.money-=cost;
+
+ persist();
+
+ alert(
+  "Контракт продлён на "+seasons+
+  " сезона. Списано "+fmt(cost)+" ₽."
+ );
+}
 function render(){
  document.getElementById("sideClub").textContent=state.club;document.getElementById("welcomeTitle").textContent=state.club+" — вперёд к вершине!";document.getElementById("homeMatchName").textContent=state.club;document.getElementById("tableClub").textContent=state.club;document.getElementById("clubPageName").textContent=state.club;
  ["topMoney","statMoney","financeMoney"].forEach(id=>document.getElementById(id).textContent=fmt(state.money)+(id==="topMoney"?"":" ₽"));
