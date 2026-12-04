@@ -1086,65 +1086,16 @@ if(Array.isArray(state.players)){
 
 state.contracts={};
 }catch(e){}
-  // Регистрация игрока на сервере
-(async () => {
+  // Локальный режим игры без сервера
+(() => {
     const tg = window.Telegram?.WebApp;
-    gameInitData = tg?.initData || "";
 
-    if (!tg?.initData) {
-        console.log("Обычный браузер: гостевой режим");
-        return;
+    if (tg) {
+        tg.ready();
+        tg.expand();
     }
 
-    tg.ready();
-
-    try {
-        const response = await fetch(
-            "https://club-legacy-admin-2e5fb3.subhub.tr/api/game/register",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    initData: tg.initData
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            console.error("Ошибка регистрации:", data.message);
-            return;
-        }
-
-        
-console.log("Игрок зарегистрирован:", data.player);
-
-if (data.player && Number.isFinite(Number(data.player.balance))) {
-    const player = data.player;
-
-    state.money = Number(player.balance);
-if (player.squad_json) {
-    try {
-        state.players = JSON.parse(player.squad_json);
-    } catch (e) {
-        console.error("Ошибка загрузки состава:", e);
-    }
-}
-    state.stadium.level = Number(player.stadium_level);
-    state.stadium.capacity = Number(player.stadium_capacity);
-    state.stadium.ticket = Number(player.stadium_ticket);
-    state.stadium.pitch = Boolean(Number(player.stadium_pitch));
-    state.stadium.lights = Boolean(Number(player.stadium_lights));
-
-    persist();
-}
-
-    } catch (error) {
-        console.error("Ошибка соединения с сервером:", error);
-    }
+    console.log("CLUB LEGACY: локальный режим");
 })();
 function fmt(n){return Math.round(n).toLocaleString("ru-RU")}
 function getPlayerPrice(p){
