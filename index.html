@@ -1316,7 +1316,7 @@ renderClubCatalog();
 
 document.getElementById("players").innerHTML=state.players.slice(0,11).map((p,i)=>renderPlayerCard(p,i)).join("");
 renderSquadPitch();
-document.getElementById("transferCount").textContent=state.players.length+" / 45 игроков";
+document.getElementById("transferCount").textContent="Игроков: "+state.players.length;
 document.getElementById("transferPlayers").innerHTML=transferMarket.map((p,i)=>{
  const price=getPlayerPrice(p);
  const power=Number(p[3]);
