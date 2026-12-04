@@ -1325,75 +1325,203 @@ function renewPlayerContract(index){
   " сезона. Списано "+fmt(cost)+" ₽."
  );
 }
-function render(){
- document.getElementById("sideClub").textContent=state.club;document.getElementById("welcomeTitle").textContent=state.club+" — вперёд к вершине!";document.getElementById("homeMatchName").textContent=state.club;document.getElementById("tableClub").textContent=state.club;document.getElementById("clubPageName").textContent=state.club;
- ["topMoney","statMoney","financeMoney"].forEach(id=>document.getElementById(id).textContent=fmt(state.money)+(id==="topMoney"?"":" ₽"));
- document.getElementById("teamPower").textContent=state.power;document.getElementById("fans").textContent=fmt(state.fans);paintCrests();
-renderClubCatalog();
- if(document.getElementById("tacticPower")){document.getElementById("tacticPower").textContent=state.power;document.getElementById("formationSelect").value=state.formation;document.getElementById("styleSelect").value=state.playStyle;document.getElementById("tempoSelect").value=state.tempo;renderStartingEleven();renderStadium();renderLeaguePage()}
- const renderPlayerCard = (p,i) => {
- const power=Number(p[3]);
- const rarity=power>=115?["ICON","#D18B54"]:power>=110?["ELITE","#D85D78"]:power>=105?["LEGENDARY","#E5D6A0"]:power>=95?["EPIC","#8061C9"]:power>=85?["RARE","#3979C9"]:power>=75?["UNCOMMON","#39BDAA"]:["COMMON","#8296A8"];
 
- return `<div onclick="selectSquadPlayer(${i})" class="player ${power>=115?'player-icon':power>=110?'player-elite':power>=105?'player-legendary':''}" style="border:1px solid ${rarity[1]}">
-  <div class="playerhead">
-   <div>
-    <div class="playername">${p[0]}</div>
-    <div class="playerpos">${p[1]} · ${p[2]} лет</div>
-    <div style="font-size:10px;font-weight:800;letter-spacing:1px;color:${rarity[1]};margin-top:5px">${rarity[0]}</div>
-   </div>
-   <div class="rating" style="color:${rarity[1]}">${power}</div>
-  </div>
-  <div class="bar"><i style="width:${Math.min(100,p[4])}%;background:${rarity[1]}"></i></div>
-  <div class="playerstats">
-   <span>Потенциал <b>${p[4]}</b></span>
-   <span>Зарплата <b>${fmt(2200+power*65)} ₽</b></span>
-   <span>Контракт <b>${p[5] ?? 3} сезона</b></span>
-  ${(p[5] ?? 3) <= 0
- ? '<div style="color:#D85D78;font-size:11px;font-weight:800;margin-top:6px">⚠ КОНТРАКТ ИСТЁК</div>'
- : (p[5] ?? 3) === 1
- ? '<div style="color:#D85D78;font-size:11px;font-weight:800;margin-top:6px">⚠ СРОЧНО ПРОДЛИТЬ</div>'
- : (p[5] ?? 3) === 2
- ? '<div style="color:#E5D6A0;font-size:11px;font-weight:800;margin-top:6px">⚠ КОНТРАКТ СКОРО ИСТЕКАЕТ</div>'
- : ''}
-  <button class="primary" onclick="event.stopPropagation();renewPlayerContract(${i})" style="width:100%;margin-top:10px">Продлить контракт</button>
-  </div>
- </div>`;
-};
+function render() {
 
-document.getElementById("players").innerHTML=state.players.slice(0,11).map((p,i)=>renderPlayerCard(p,i)).join("");
-renderSquadPitch();
-document.getElementById("transferCount").textContent="Игроков: "+state.players.length;
-document.getElementById("transferPlayers").innerHTML=transferMarket.map((p,i)=>{
- const price=getPlayerPrice(p);
- const power=Number(p[3]);
- const rarity=power>=115?["ICON","#D18B54"]:power>=110?["ELITE","#D85D78"]:power>=105?["LEGENDARY","#E5D6A0"]:power>=95?["EPIC","#8061C9"]:power>=85?["RARE","#3979C9"]:power>=75?["UNCOMMON","#39BDAA"]:["COMMON","#8296A8"];
+    // 1. Информация о клубе
+    document.getElementById("sideClub").textContent = state.club;
+    document.getElementById("welcomeTitle").textContent = state.club + " — вперёд к вершине!";
+    document.getElementById("homeMatchName").textContent = state.club;
+    document.getElementById("tableClub").textContent = state.club;
+    document.getElementById("clubPageName").textContent = state.club;
 
- return `<div class="player" style="border:1px solid ${rarity[1]}">
-  <div class="playerhead">
-   <div>
-    <div class="playername">${p[0]}</div>
-    <div class="playerpos">${p[1]} · ${p[2]} лет</div>
-    <div style="font-size:10px;font-weight:800;color:${rarity[1]};margin-top:5px">${rarity[0]}</div>
-   </div>
-   <div class="rating" style="color:${rarity[1]}">${power}</div>
-  </div>
-  <div class="bar"><i style="width:${Math.min(100,p[4])}%;background:${rarity[1]}"></i></div>
-  <div class="playerstats">
-   <span>Потенциал <b>${p[4]}</b></span>
-   <span>Цена <b>${fmt(price)} ₽</b></span>
-  </div>
-  <button class="primary" onclick="buyTransferPlayer(${i})" style="width:100%;margin-top:12px">Купить</button>
- </div>`;
-}).join("");
-document.getElementById("benchPlayers").innerHTML=state.players.slice(11).map((p,i)=>{
- return renderPlayerCard(p,i+11)+`<button class="primary" onclick="event.stopPropagation();sellSquadPlayer(${i+11})" style="width:100%;margin-top:-8px;margin-bottom:12px">Продать за ${fmt(Math.round(getPlayerPrice(p)*0.65))} ₽</button>`;
-}).join("");
+    document.getElementById("clubInfoName").textContent = state.club;
+    document.getElementById("clubInfoDivision").textContent = state.division;
+    document.getElementById("clubInfoFans").textContent = fmt(state.fans);
+    document.getElementById("clubInfoPower").textContent = state.power;
 
-document.getElementById("benchCount").textContent=state.players.slice(11).length+" игроков";
- const rows=[["Атлетик Сити",19],["Север",17],["Вектор",15],["Реал Порт",14],["Олимп",13],[state.club,state.played?13:10],["Шторм Юнайтед",9],["Динамо Парк",8],["Маяк",7],["Спарта",6],["Торпедо",5],["Рубин-Сити",3]];
- document.getElementById("leagueRows").innerHTML=rows.sort((a,b)=>b[1]-a[1]).map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]===state.club?"<b>"+r[0]+"</b>":r[0]}</td><td>${7+(state.played?1:0)}</td><td>${3+(state.played?1:0)}</td><td>${1}</td><td>${3}</td><td><b>${r[1]+(state.played&&r[0]===state.club?3:0)}</b></td></tr>`).join("");
+    // 2. Финансы
+    ["topMoney", "statMoney", "financeMoney"].forEach(id => {
+        document.getElementById(id).textContent =
+            fmt(state.money) + (id === "topMoney" ? "" : " ₽");
+    });
+
+    // 3. Общие показатели
+    document.getElementById("teamPower").textContent = state.power;
+    document.getElementById("fans").textContent = fmt(state.fans);
+
+    paintCrests();
+
+    // 4. Тактика, стадион и страница лиги
+    if (document.getElementById("tacticPower")) {
+        document.getElementById("tacticPower").textContent = state.power;
+        document.getElementById("formationSelect").value = state.formation;
+        document.getElementById("styleSelect").value = state.playStyle;
+        document.getElementById("tempoSelect").value = state.tempo;
+
+        renderStartingEleven();
+        renderStadium();
+        renderLeaguePage();
+    }
+
+    // 5. Карточка футболиста
+    const renderPlayerCard = (p, i) => {
+        const power = Number(p[3]);
+
+        const rarity =
+            power >= 115 ? ["ICON", "#D18B54"] :
+            power >= 110 ? ["ELITE", "#D85D78"] :
+            power >= 105 ? ["LEGENDARY", "#E5D6A0"] :
+            power >= 95 ? ["EPIC", "#8061C9"] :
+            power >= 85 ? ["RARE", "#3979C9"] :
+            power >= 75 ? ["UNCOMMON", "#39BDAA"] :
+            ["COMMON", "#8296A8"];
+
+        return `
+        <div onclick="selectSquadPlayer(${i})"
+             class="player ${power >= 115 ? 'player-icon' : power >= 110 ? 'player-elite' : power >= 105 ? 'player-legendary' : ''}"
+             style="border:1px solid ${rarity[1]}">
+
+            <div class="playerhead">
+                <div>
+                    <div class="playername">${p[0]}</div>
+                    <div class="playerpos">${p[1]} · ${p[2]} лет</div>
+                    <div style="font-size:10px;font-weight:800;letter-spacing:1px;color:${rarity[1]};margin-top:5px">
+                        ${rarity[0]}
+                    </div>
+                </div>
+
+                <div class="rating" style="color:${rarity[1]}">${power}</div>
+            </div>
+
+            <div class="bar">
+                <i style="width:${Math.min(100, p[4])}%;background:${rarity[1]}"></i>
+            </div>
+
+            <div class="playerstats">
+                <span>Потенциал <b>${p[4]}</b></span>
+                <span>Зарплата <b>${fmt(2200 + power * 65)} ₽</b></span>
+                <span>Контракт <b>${p[5] ?? 3} сезона</b></span>
+
+                ${(p[5] ?? 3) <= 0
+                    ? '<div style="color:#D85D78;font-size:11px;font-weight:800;margin-top:6px">⚠ КОНТРАКТ ИСТЁК</div>'
+                    : (p[5] ?? 3) === 1
+                    ? '<div style="color:#D85D78;font-size:11px;font-weight:800;margin-top:6px">⚠ СРОЧНО ПРОДЛИТЬ</div>'
+                    : (p[5] ?? 3) === 2
+                    ? '<div style="color:#E5D6A0;font-size:11px;font-weight:800;margin-top:6px">⚠ КОНТРАКТ СКОРО ИСТЕКАЕТ</div>'
+                    : ''}
+
+                <button class="primary"
+                        onclick="event.stopPropagation();renewPlayerContract(${i})"
+                        style="width:100%;margin-top:10px">
+                    Продлить контракт
+                </button>
+            </div>
+        </div>`;
+    };
+
+    // 6. Основной состав
+    document.getElementById("players").innerHTML =
+        state.players.slice(0, 11)
+            .map((p, i) => renderPlayerCard(p, i))
+            .join("");
+
+    renderSquadPitch();
+
+    // 7. Трансферный рынок
+    document.getElementById("transferCount").textContent =
+        "Игроков: " + state.players.length;
+
+    document.getElementById("transferPlayers").innerHTML =
+        transferMarket.map((p, i) => {
+            const price = getPlayerPrice(p);
+            const power = Number(p[3]);
+
+            const rarity =
+                power >= 115 ? ["ICON", "#D18B54"] :
+                power >= 110 ? ["ELITE", "#D85D78"] :
+                power >= 105 ? ["LEGENDARY", "#E5D6A0"] :
+                power >= 95 ? ["EPIC", "#8061C9"] :
+                power >= 85 ? ["RARE", "#3979C9"] :
+                power >= 75 ? ["UNCOMMON", "#39BDAA"] :
+                ["COMMON", "#8296A8"];
+
+            return `
+            <div class="player" style="border:1px solid ${rarity[1]}">
+                <div class="playerhead">
+                    <div>
+                        <div class="playername">${p[0]}</div>
+                        <div class="playerpos">${p[1]} · ${p[2]} лет</div>
+                        <div style="font-size:10px;font-weight:800;color:${rarity[1]};margin-top:5px">
+                            ${rarity[0]}
+                        </div>
+                    </div>
+
+                    <div class="rating" style="color:${rarity[1]}">${power}</div>
+                </div>
+
+                <div class="bar">
+                    <i style="width:${Math.min(100, p[4])}%;background:${rarity[1]}"></i>
+                </div>
+
+                <div class="playerstats">
+                    <span>Потенциал <b>${p[4]}</b></span>
+                    <span>Цена <b>${fmt(price)} ₽</b></span>
+                </div>
+
+                <button class="primary"
+                        onclick="buyTransferPlayer(${i})"
+                        style="width:100%;margin-top:12px">
+                    Купить
+                </button>
+            </div>`;
+        }).join("");
+
+    // 8. Запасные и остальные футболисты
+    document.getElementById("benchPlayers").innerHTML =
+        state.players.slice(11).map((p, i) => {
+            return renderPlayerCard(p, i + 11) +
+                `<button class="primary"
+                         onclick="event.stopPropagation();sellSquadPlayer(${i + 11})"
+                         style="width:100%;margin-top:-8px;margin-bottom:12px">
+                    Продать за ${fmt(Math.round(getPlayerPrice(p) * 0.65))} ₽
+                </button>`;
+        }).join("");
+
+    document.getElementById("benchCount").textContent =
+        state.players.slice(11).length + " игроков";
+
+    // 9. Турнирная таблица
+    const rows = [
+        ["Атлетик Сити", 19],
+        ["Север", 17],
+        ["Вектор", 15],
+        ["Реал Порт", 14],
+        ["Олимп", 13],
+        [state.club, state.played ? 13 : 10],
+        ["Шторм Юнайтед", 9],
+        ["Динамо Парк", 8],
+        ["Маяк", 7],
+        ["Спарта", 6],
+        ["Торпедо", 5],
+        ["Рубин-Сити", 3]
+    ];
+
+    document.getElementById("leagueRows").innerHTML =
+        rows.sort((a, b) => b[1] - a[1])
+            .map((r, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${r[0] === state.club ? "<b>" + r[0] + "</b>" : r[0]}</td>
+                    <td>${7 + (state.played ? 1 : 0)}</td>
+                    <td>${3 + (state.played ? 1 : 0)}</td>
+                    <td>1</td>
+                    <td>3</td>
+                    <td><b>${r[1] + (state.played && r[0] === state.club ? 3 : 0)}</b></td>
+                </tr>
+            `).join("");
 }
+
 let selectedSquadPlayer = null;
 
 
