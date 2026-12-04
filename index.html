@@ -1109,10 +1109,6 @@ function buyTransferPlayer(index){
  const p=transferMarket[index];
  if(!p)return;
 
- if(state.players.length>=45){
-  alert("Состав заполнен! Максимум 45 игроков.");
-  return;
- }
 
  const price=getPlayerPrice(p);
 
