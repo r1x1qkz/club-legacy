@@ -1148,22 +1148,8 @@ function sellSquadPlayer(index){
  persist();
 }
 function persist(){
-    localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));
+    localStorage.setItem("clubLegacySaveV4", JSON.stringify(state));
     render();
-
-    if(gameInitData){
-        fetch("https://club-legacy-admin-2e5fb3.subhub.tr/api/game/squad/save",{
-            method:"POST",
-            headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({
-    initData:gameInitData,
-    squad:state.players,
-    money:state.money
-})
-        }).catch(error=>{
-            console.error("Ошибка сохранения состава:",error);
-        });
-    }
 }
 function crestText(){return (state.club.trim()[0]||"К").toUpperCase()}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
