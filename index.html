@@ -1573,54 +1573,54 @@ function renderStadium(){
  document.getElementById("gateStat").textContent=fmt(Math.min(s.capacity,Math.round(state.fans*.72))*s.ticket)+" ₽";
 }
 
-async function upgradeStadium(kind) {
-    const tg = window.Telegram?.WebApp;
-    const initData = tg?.initData;
+function upgradeStadium(kind) {
+    const upgrades = {
+        stand: {
+            cost: 80000,
+            apply: () => {
+                state.stadium.capacity += 500;
+                state.stadium.level += 1;
+            }
+        },
+        pitch: {
+            cost: 45000,
+            apply: () => {
+                state.stadium.pitch = true;
+            }
+        },
+        lights: {
+            cost: 60000,
+            apply: () => {
+                state.stadium.lights = true;
+            }
+        }
+    };
 
-    if (!initData) {
-        toast("Открой игру через Telegram");
+    const upgrade = upgrades[kind];
+
+    if (!upgrade) return;
+
+    if (kind === "pitch" && state.stadium.pitch) {
+        toast("Качественный газон уже установлен");
         return;
     }
 
-    try {
-        const response = await fetch(
-            "https://club-legacy-admin-2e5fb3.subhub.tr/api/game/stadium/upgrade",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    initData,
-                    kind
-                })
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            toast(data.message || "Не удалось улучшить стадион");
-            return;
-        }
-
-        const player = data.player;
-
-        state.money = Number(player.balance);
-        state.stadium.level = Number(player.stadium_level);
-        state.stadium.capacity = Number(player.stadium_capacity);
-        state.stadium.pitch = Boolean(player.stadium_pitch);
-        state.stadium.lights = Boolean(player.stadium_lights);
-
-        persist();
-        toast("Стадион улучшен!");
-
-    } catch (error) {
-        console.error("Ошибка покупки:", error);
-        toast("Ошибка соединения с сервером");
+    if (kind === "lights" && state.stadium.lights) {
+        toast("Освещение уже установлено");
+        return;
     }
-}
 
+    if (state.money < upgrade.cost) {
+        toast("Недостаточно денег!");
+        return;
+    }
+
+    state.money -= upgrade.cost;
+    upgrade.apply();
+
+    persist();
+    toast("Стадион улучшен!");
+}
 function renderLeaguePage(){
  if(!document.getElementById("leagueFullRows"))return;
  const names=["Атлетик Сити","Север","Вектор","Реал Порт","Олимп",state.club,"Шторм Юнайтед","Динамо Парк","Маяк","Спарта","Торпедо","Рубин-Сити"];
