@@ -1674,7 +1674,7 @@ const ticketIncome=attendance*ticket;
 
 state.money+=ticketIncome;
 recordTransaction("Доход от билетов",ticketIncome,"Посещаемость: "+attendance+" зрителей");
-   if(outcome>0){state.money+=18000;recordTransaction("Награда за победу",18000,"Матч · "+s.home+":"+s.away);state.fans+=45;state.power=Math.min(99,state.power+1);s.comment="Финальный свисток! Победа "+s.home+":"+s.away+". Клуб получил награду за победу и доход от билетов."
+   if(outcome>0){state.money+=18000;recordTransaction("Награда за победу",18000,"Матч · "+s.home+":"+s.away);state.fans+=45;state.power=Math.min(99,state.power+1);s.comment="Финальный свисток! Победа "+s.home+":"+s.away+". Клуб получил награду за победу и доход от билетов."}
    else if(outcome===0){state.money+=9000;recordTransaction("Награда за ничью",9000,"Матч · "+s.home+":"+s.away);state.fans+=12;s.comment="Финальный свисток! Ничья "+s.home+":"+s.away+". Клуб заработал 9 000 ₽."}
    else{state.money+=5000;recordTransaction("Награда за поражение",5000,"Матч · "+s.home+":"+s.away);s.comment="Финальный свисток. Поражение "+s.home+":"+s.away+". За матч клуб получил 5 000 ₽."}
    if((state.matchesPlayed||0)%4===0){
