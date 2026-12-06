@@ -1590,7 +1590,8 @@ function renderStartingEleven(){
   "5-3-2":"Пять защитников делают команду устойчивее сзади."
  };
 
- document.getElementById("tacticHint").textContent=hints[state.formation]||"Тактика сохранена.";
+ const hint=document.getElementById("tacticHint");
+if(hint) hint.textContent=hints[state.formation]||"Тактика сохранена.";
 }
 function renderStadium(){
  if(!document.getElementById("stadiumCapacity"))return;
