@@ -502,6 +502,109 @@ select{font:inherit}
 @keyframes legendaryGlow{0%,100%{box-shadow:0 0 8px rgba(229,214,160,.2),inset 0 0 15px rgba(229,214,160,.05)}50%{box-shadow:0 0 25px rgba(229,214,160,.55),inset 0 0 25px rgba(229,214,160,.16)}}
 @keyframes eliteGlow{0%,100%{box-shadow:0 0 8px rgba(216,93,120,.2),inset 0 0 15px rgba(216,93,120,.05)}50%{box-shadow:0 0 28px rgba(216,93,120,.6),inset 0 0 24px rgba(216,93,120,.16)}}
 @keyframes iconPulse{0%,100%{box-shadow:0 0 10px rgba(209,139,84,.35),0 0 22px rgba(209,139,84,.15),inset 0 0 18px rgba(255,204,130,.08)}50%{box-shadow:0 0 24px rgba(209,139,84,.8),0 0 55px rgba(209,139,84,.38),inset 0 0 30px rgba(255,204,130,.2)}}
+
+/* ===== CLUB LEGACY ICON REVEAL ===== */
+
+#iconReveal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #49321b 0%, #100d0b 55%, #030303 100%);
+  opacity: 0;
+  animation: iconScreenIn .7s ease forwards;
+  overflow: hidden;
+}
+
+#iconReveal .icon-rays {
+  position: absolute;
+  width: 150vmax;
+  height: 150vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 9deg,
+    rgba(229,190,112,.13) 10deg 11deg,
+    transparent 12deg 20deg
+  );
+  animation: iconRotate 18s linear infinite;
+}
+
+#iconReveal .icon-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  animation: iconCardIn 1s cubic-bezier(.16,1,.3,1) .4s both;
+}
+
+#iconReveal .icon-title {
+  color: #f3d69a;
+  font-size: clamp(35px, 10vw, 65px);
+  font-weight: 1000;
+  letter-spacing: 12px;
+  text-shadow: 0 0 15px #e6ad55, 0 0 45px #c77b25;
+  animation: iconPulse 1.5s ease-in-out infinite alternate;
+}
+
+#iconReveal .icon-player {
+  margin: 25px auto;
+  padding: 28px 22px;
+  width: min(78vw, 310px);
+  border: 2px solid #e8c27d;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #332515, #100e0b);
+  box-shadow: 0 0 30px #bd853b, inset 0 0 35px #8e632b44;
+  color: #fff1d2;
+}
+
+#iconReveal .icon-player h2 {
+  font-size: 30px;
+  margin: 15px 0;
+}
+
+#iconReveal .icon-rating {
+  font-size: 48px;
+  font-weight: 1000;
+  color: #f4d18c;
+}
+
+#iconReveal .icon-subtitle {
+  color: #e8c27d;
+  letter-spacing: 5px;
+  font-weight: 900;
+  margin-top: 20px;
+}
+
+#iconReveal .icon-close {
+  margin-top: 25px;
+  padding: 14px 35px;
+  border: 1px solid #e8c27d;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#d9a85d,#8c5a27);
+  color: #160e06;
+  font-weight: 900;
+  font-size: 15px;
+}
+
+@keyframes iconScreenIn {
+  to { opacity: 1; }
+}
+
+@keyframes iconRotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes iconCardIn {
+  from { transform: scale(.2) rotateY(90deg); opacity: 0; }
+  to { transform: scale(1) rotateY(0); opacity: 1; }
+}
+
+@keyframes iconPulse {
+  from { text-shadow: 0 0 12px #e6ad55; }
+  to { text-shadow: 0 0 30px #ffdc91, 0 0 65px #c77b25; }
+}
+
 </style>
 </head>
 <body>
