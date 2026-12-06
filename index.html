@@ -500,6 +500,9 @@ select{font:inherit}
 .player-legendary{box-shadow:0 0 10px rgba(229,214,160,.28),inset 0 0 22px rgba(229,214,160,.08);animation:legendaryGlow 2.4s ease-in-out infinite}
 .player-elite{box-shadow:0 0 12px rgba(216,93,120,.32),inset 0 0 24px rgba(216,93,120,.1);animation:eliteGlow 2s ease-in-out infinite}
 .player-icon{border:1px solid #D18B54!important;box-shadow:0 0 14px rgba(209,139,84,.45),0 0 34px rgba(209,139,84,.18),inset 0 0 28px rgba(255,204,130,.12);animation:iconPulse 1.8s ease-in-out infinite}
+#packResults .player { animation: packCardReveal .65s cubic-bezier(.2,.8,.2,1) both; }
+#packResults .player:nth-child(2) { animation-delay: .16s; }
+@keyframes packCardReveal { 0% { opacity: 0; transform: translateY(18px) scale(.94); filter: blur(5px); } 75% { opacity: 1; transform: translateY(-2px) scale(1.015); filter: blur(0); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 @keyframes legendaryGlow{0%,100%{box-shadow:0 0 8px rgba(229,214,160,.2),inset 0 0 15px rgba(229,214,160,.05)}50%{box-shadow:0 0 25px rgba(229,214,160,.55),inset 0 0 25px rgba(229,214,160,.16)}}
 @keyframes eliteGlow{0%,100%{box-shadow:0 0 8px rgba(216,93,120,.2),inset 0 0 15px rgba(216,93,120,.05)}50%{box-shadow:0 0 28px rgba(216,93,120,.6),inset 0 0 24px rgba(216,93,120,.16)}}
 @keyframes iconPulse{0%,100%{box-shadow:0 0 10px rgba(209,139,84,.35),0 0 22px rgba(209,139,84,.15),inset 0 0 18px rgba(255,204,130,.08)}50%{box-shadow:0 0 24px rgba(209,139,84,.8),0 0 55px rgba(209,139,84,.38),inset 0 0 30px rgba(255,204,130,.2)}}
@@ -549,17 +552,18 @@ select{font:inherit}
 }
 
 #iconReveal .icon-rays {
-  position: absolute;
-  width: 75vmin;
-  height: 75vmin;
-  border: 2px solid rgba(255,209,126,.65);
-  border-radius: 50%;
-  box-shadow:
-    0 0 25px #e6ad55,
-    0 0 65px #bd782b,
-    inset 0 0 45px #e6ad5555;
-  animation: iconPortal 2s cubic-bezier(.16,1,.3,1) both,
-             iconRotate 24s linear 2s infinite;
+  position: absolute; width: 75vmin; height: 75vmin;
+  border: 2px solid rgba(255,209,126,.65); border-radius: 50%;
+  box-shadow: 0 0 25px #e6ad55, 0 0 65px #bd782b, inset 0 0 45px #e6ad5555;
+  animation: iconPortal 1.8s cubic-bezier(.16,1,.3,1) both;
+}
+#iconReveal .icon-rays::before, #iconReveal .icon-rays::after {
+  content: ""; position: absolute; inset: 9%; border: 1px solid rgba(255,224,160,.28);
+  border-radius: 50%; box-shadow: 0 0 22px rgba(255,190,92,.2);
+  animation: iconRingTurn 32s linear infinite;
+}
+#iconReveal .icon-rays::after {
+  inset: 19%; border-style: dashed; opacity: .65; animation-duration: 46s; animation-direction: reverse;
 }
 
 #iconReveal .icon-content {
@@ -579,7 +583,7 @@ select{font:inherit}
     0 0 10px #fff0c2,
     0 0 25px #ffbd52,
     0 0 55px #e28a25;
-  animation: iconPulse 1.2s ease-in-out infinite alternate;
+  animation: iconTitleBreath 2.6s ease-in-out infinite;
 }
 
 #iconReveal .icon-player {
@@ -598,7 +602,7 @@ select{font:inherit}
     inset 0 0 35px #e6ad5544;
   color: #fff1d2;
   overflow: hidden;
-  animation: iconCardGlow 2s ease-in-out infinite alternate;
+  animation: iconCardGlow 3.2s ease-in-out infinite;
 }
 
 #iconReveal .icon-player::before {
@@ -615,7 +619,7 @@ select{font:inherit}
     rgba(255,240,200,.4),
     transparent
   );
-  animation: iconShine 3s ease-in-out 1.5s infinite;
+  animation: iconShine 4.2s cubic-bezier(.4,0,.2,1) 1.2s infinite;
   pointer-events: none;
 }
 
@@ -664,9 +668,8 @@ select{font:inherit}
   100% { opacity: 1; }
 }
 
-@keyframes iconRotate {
-  to { transform: rotate(360deg); }
-}
+@keyframes iconRotate { to { transform: rotate(360deg); } }
+@keyframes iconRingTurn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 @keyframes iconPortal {
   0% { transform: scale(.05) rotate(-90deg); opacity: 0; }
@@ -692,23 +695,12 @@ select{font:inherit}
   }
 }
 
-@keyframes iconPulse {
-  from { transform: scale(1); }
-  to {
-    transform: scale(1.07);
-    text-shadow: 0 0 25px #fff0c2, 0 0 70px #ffbd52;
-  }
-}
+@keyframes iconPulse { 0%,100% { box-shadow: 0 0 10px rgba(209,139,84,.35), 0 0 22px rgba(209,139,84,.15), inset 0 0 18px rgba(255,204,130,.08); } 50% { box-shadow: 0 0 24px rgba(209,139,84,.8), 0 0 55px rgba(209,139,84,.38), inset 0 0 30px rgba(255,204,130,.2); } }
+@keyframes iconTitleBreath { 0%,100% { transform: scale(1); text-shadow: 0 0 10px #fff0c2, 0 0 25px #ffbd52, 0 0 55px #e28a25; } 50% { transform: scale(1.035); text-shadow: 0 0 18px #fff5d8, 0 0 42px #ffbd52, 0 0 78px #e28a25; } }
 
-@keyframes iconCardGlow {
-  from { box-shadow: 0 0 20px #ffcf78, 0 0 50px #c88b3b; }
-  to { box-shadow: 0 0 35px #ffe0a0, 0 0 85px #e6ad55; }
-}
+@keyframes iconCardGlow { 0%,100% { box-shadow: 0 0 20px #ffcf78, 0 0 50px #c88b3b, inset 0 0 35px #e6ad5544; } 50% { box-shadow: 0 0 32px #ffe0a0, 0 0 76px #e6ad55, inset 0 0 48px #e6ad5570; } }
 
-@keyframes iconShine {
-  0%, 30% { left: -60%; }
-  65%, 100% { left: 140%; }
-}
+@keyframes iconShine { 0% { left: -85%; opacity: 0; } 12% { opacity: 1; } 62% { left: 185%; opacity: 1; } 63%,100% { left: 185%; opacity: 0; } }
 
 @keyframes iconFlash {
   0% { opacity: 0; }
