@@ -2264,7 +2264,15 @@ for(const p of s.players){
 }
 function moveToward(obj, speed){
  const dx=obj.tx-obj.x,dy=obj.ty-obj.y,d=Math.hypot(dx,dy);
- if(d>1){obj.x+=dx/d*Math.min(speed,d);obj.y+=dy/d*Math.min(speed,d)}
+ if(d>.15){
+  if(speed>0&&speed<1){
+   obj.x+=dx*speed;
+   obj.y+=dy*speed;
+  }else{
+   obj.x+=dx/d*Math.min(speed,d);
+   obj.y+=dy/d*Math.min(speed,d);
+  }
+ }
 }
 function choosePass(owner){
  const p=matchState.players[owner],team=matchState.players.filter(x=>x.team===p.team);
