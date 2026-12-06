@@ -952,6 +952,26 @@ body::before{
 .player-collectible .playerhead,.player-collectible .playerstats,.player-collectible .bar,.player-collectible .tag,.player-collectible h2,.player-collectible p,.player-collectible .rating{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.player-collectible:after{animation:none}}
 
+/* ===== SMOOTHER CLUB LEGACY MOTION ===== */
+html{scroll-behavior:smooth}
+.page.active{animation:pageEnter .28s cubic-bezier(.22,.7,.25,1) both}
+.page.active .panel,.page.active .stat,.page.active .welcome{
+ animation:cardEnter .34s cubic-bezier(.22,.7,.25,1) both;
+}
+.nav button,.btn,.action,.player,.panel,.stat,.modal,.overlay{
+ transition-duration:.28s;
+ transition-timing-function:cubic-bezier(.22,.7,.25,1);
+}
+.overlay.show{animation:overlayFade .22s ease both}
+.overlay.show .modal{animation:modalRise .28s cubic-bezier(.22,.7,.25,1) both}
+@keyframes overlayFade{from{opacity:0}to{opacity:1}}
+@keyframes modalRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .page.active,.page.active .panel,.page.active .stat,.page.active .welcome,
+ .overlay.show,.overlay.show .modal{animation:none!important}
+ .nav button,.btn,.action,.player,.panel,.stat,.modal,.overlay{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -2067,6 +2087,24 @@ function openPack(key){
  }
 }
 
+let matchState=null;
+let matchTimer=null;
+let matchFrame=null;
+
+function setupCanvas(){
+ const canvas=document.getElementById("matchCanvas");
+ const pitch=document.getElementById("pitch");
+ if(!canvas||!pitch) throw new Error("Не найдено футбольное поле матча");
+ const rect=pitch.getBoundingClientRect();
+ const w=Math.max(1,Math.round(rect.width));
+ const h=Math.max(1,Math.round(rect.height));
+ canvas.width=w;
+ canvas.height=h;
+ canvas.style.width="100%";
+ canvas.style.height="100%";
+ return {w,h};
+}
+
 function createMatchState(){
  const {w,h}=setupCanvas();
 
@@ -2250,7 +2288,6 @@ function updateMatch(){
    p.tx=Math.max(12,Math.min(s.w-12,(bx+shift)*s.w));
    p.ty=Math.max(12,Math.min(s.h-12,(by+(s.ball.y/s.h-.5)*.12)*s.h));
    if(p===owner){p.tx=s.ball.x;p.ty=s.ball.y}
-   moveToward(p,1.8);
  });
  // Ball action: carry, pass, tackle or shoot.
  if(s.minute>=s.nextEvent){
@@ -2283,10 +2320,9 @@ function updateMatch(){
    document.getElementById("scoreHome").textContent=s.home;document.getElementById("scoreAway").textContent=s.away;
  }
  const current=s.players[s.ball.owner];
- s.ball.tx=current.x+(current.team===0?12:-12);s.ball.ty=current.y+Math.sin(s.minute*.6)*5;
- moveToward(s.ball,3.8);
+ s.ball.tx=current.x+(current.team===0?12:-12);
+ s.ball.ty=current.y+Math.sin(s.minute*.6)*5;
  document.getElementById("matchClock").textContent=String(Math.floor(s.minute)).padStart(2,"0")+":00";
- drawMatch();
  if(s.minute>=90){
    s.finished=true;clearInterval(matchTimer);cancelAnimationFrame(matchFrame);
    state.played=false;
@@ -2337,12 +2373,41 @@ function playMatch(){
  matchState=createMatchState();
  const bonus=(state.formation==="4-3-3"&&state.playStyle==="press")?2:(state.formation==="5-3-2"?1:0);
  matchState.home=Math.min(99,matchState.home+bonus);
- document.getElementById("commentary").textContent="Схема "+state.formation+" · "+({"balanced":"сбалансированная игра","press":"высокий прессинг","possession":"контроль мяча","counter":"контратаки"}[state.playStyle])+". "+matchState.comment;drawMatch();
- if(matchTimer)clearInterval(matchTimer);matchTimer=setInterval(updateMatch,500);
+ document.getElementById("commentary").textContent="Схема "+state.formation+" · "+({"balanced":"сбалансированная игра","press":"высокий прессинг","possession":"контроль мяча","counter":"контратаки"}[state.playStyle])+". "+matchState.comment;
+ drawMatch();
+ if(matchTimer)clearInterval(matchTimer);
+ if(matchFrame)cancelAnimationFrame(matchFrame);
+ matchTimer=setInterval(updateMatch,500);
+ matchFrame=requestAnimationFrame(animateMatch);
 }
 
-function closeMatch(){document.getElementById("matchModal").classList.remove("show");if(matchTimer)clearInterval(matchTimer);if(matchFrame)cancelAnimationFrame(matchFrame);matchState=null;}
-window.addEventListener("resize",()=>{if(matchState&&!matchState.finished){const old=matchState;const fresh=createMatchState();fresh.minute=old.minute;fresh.home=old.home;fresh.away=old.away;fresh.ball=old.ball;fresh.players=old.players;matchState=fresh;drawMatch();}});
+function animateMatch(){
+ if(!matchState||matchState.finished)return;
+ matchState.players.forEach(p=>moveToward(p,.12));
+ moveToward(matchState.ball,.2);
+ drawMatch();
+ matchFrame=requestAnimationFrame(animateMatch);
+}
+
+function closeMatch(){
+ document.getElementById("matchModal").classList.remove("show");
+ if(matchTimer)clearInterval(matchTimer);
+ if(matchFrame)cancelAnimationFrame(matchFrame);
+ matchTimer=null;matchFrame=null;matchState=null;
+}
+window.addEventListener("resize",()=>{
+ if(matchState&&!matchState.finished){
+  const old=matchState;
+  const previousW=old.w,previousH=old.h;
+  const fresh=createMatchState();
+  const sx=fresh.w/previousW,sy=fresh.h/previousH;
+  fresh.minute=old.minute;fresh.home=old.home;fresh.away=old.away;
+  fresh.nextEvent=old.nextEvent;fresh.comment=old.comment;
+  fresh.players=old.players.map(p=>({...p,x:p.x*sx,y:p.y*sy,tx:p.tx*sx,ty:p.ty*sy}));
+  fresh.ball={...old.ball,x:old.ball.x*sx,y:old.ball.y*sy,tx:old.ball.tx*sx,ty:old.ball.ty*sy};
+  matchState=fresh;drawMatch();
+ }
+});
 
 render();
 if(!state.setupComplete){openClubModal();const cancel=document.querySelector("#clubModal .modalactions .secondary");if(cancel)cancel.style.display="none";}
