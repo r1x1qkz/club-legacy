@@ -2137,7 +2137,7 @@ function createMatchState(){
  };
 
  const homeFormation=formations[state.formation]||formations["4-3-3"];
- const awayFormation=formations["4-3-3"].map(([x,y])=>[1-x,1-y]);
+ const awayFormation=formations["4-3-3"].map(([x,y])=>[1-x,y]);
 
  const homePlayers=state.players.slice(0,11).map((p,i)=>({
   x:homeFormation[i][0]*w,
