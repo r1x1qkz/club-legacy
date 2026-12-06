@@ -1224,6 +1224,7 @@ function recalculatePower(){
 }
 function buyTransferPlayer(index){
  const p=state.transferMarket[index];if(!p)return;
+ if(state.players.length>=45){toast("Состав заполнен! Максимум — 45 футболистов. Продай игрока, чтобы освободить место.");return;}
  if(rarityOf(p[3])==="ICON"||p[3]>=115){toast("ICON-футболистов нельзя купить на трансферном рынке");return;}
  const price=getPlayerPrice(p);
  if(state.money<price){toast("Недостаточно средств!");return;}
@@ -1403,7 +1404,7 @@ function render(){
  set("clubInfoFans",fmt(state.fans));set("clubInfoPower",state.power);
  ["topMoney","statMoney","financeMoney"].forEach(id=>set(id,fmt(state.money)+(id==="topMoney"?"":" ₽")));
  set("teamPower",state.power);set("fans",fmt(state.fans));set("tacticPower",state.power);
- set("transferCount","Игроков: "+state.players.length);set("benchCount",state.players.slice(11).length+" игроков");
+ set("transferCount","Игроков: "+state.players.length+"/45");set("benchCount",state.players.slice(11).length+" в резерве · всего "+state.players.length+"/45");
 console.log("КОЛИЧЕСТВО ИГРОКОВ:",state.players.length);
 console.log("РАЗМЕР СОХРАНЕНИЯ:",JSON.stringify(state).length);
  set("leagueMatchesCount",state.leaguePlayed||0);set("homeLeagueMatches",state.leaguePlayed||0);
@@ -1721,6 +1722,11 @@ function showIconReveal(p){
 function openPack(key){
  const pack=PACKS[key];
  if(!pack)return;
+
+ if(state.players.length+2>45){
+  toast("Недостаточно места! Для открытия пака нужны 2 свободных места. Сейчас: "+state.players.length+"/45.");
+  return;
+ }
 
  if(state.money<pack.cost){
   toast("Недостаточно денег для этого пака");
