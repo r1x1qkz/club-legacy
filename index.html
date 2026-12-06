@@ -1055,6 +1055,12 @@ html{scroll-behavior:smooth}
 .bigcrest{animation:none!important;box-shadow:0 0 12px rgba(57,217,154,.12)}
 @media(max-width:440px){#squadSwapModal{padding:10px}#squadSwapModal .squad-swap-modal{padding:14px;max-height:80dvh}.swap-modal-title{font-size:20px}}
 @media(prefers-reduced-motion:reduce){#squadSwapModal *{animation:none!important;transition:none!important}}
+
+/* Scrollable reserve picker: keep every matching player reachable on mobile */
+#squadSwapModal .squad-swap-modal{height:min(78dvh,650px);max-height:min(78dvh,650px);min-height:0}
+#squadSwapModal .squad-swap-list{flex:1 1 auto;min-height:110px;max-height:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:14px}
+#squadSwapModal .squad-swap-option{flex-shrink:0}
+@media(max-width:440px){#squadSwapModal .squad-swap-modal{height:80dvh;max-height:80dvh}#squadSwapModal .squad-swap-list{min-height:100px}}
 </style>
 </head>
 <body>
