@@ -738,15 +738,15 @@ select{font:inherit}
 <aside class="sidebar">
   <div class="club-mini"><div class="crest" id="sideCrest">Л</div><div><b id="sideClub">Легаси ФК</b><small>Любительская лига</small></div></div>
   <nav class="nav">
-    <button class="active" data-page="home"><span>🏠</span>Главная</button>
-    <button data-page="squad"><span>👥</span>Состав</button>
-    <button data-page="league"><span>🏆</span>Лига</button>
-    <button data-page="transfers"><span>🔄</span>Трансферы</button>
-    <button data-page="finance"><span>💰</span>Финансы</button>
-    <button data-page="tactics"><span>📋</span>Тактика</button>
-    <button data-page="stadium"><span>🏟️</span>Стадион</button>
-    <button data-page="store"><span>🎁</span>Паки</button>
-    <button data-page="club"><span>🏟️</span>Клуб</button>
+    <button type="button class="active" data-page="home"><span>🏠</span>Главная</button>
+    <button type="button data-page="squad"><span>👥</span>Состав</button>
+    <button type="button data-page="league"><span>🏆</span>Лига</button>
+    <button type="button data-page="transfers"><span>🔄</span>Трансферы</button>
+    <button type="button data-page="finance"><span>💰</span>Финансы</button>
+    <button type="button data-page="tactics"><span>📋</span>Тактика</button>
+    <button type="button data-page="stadium"><span>🏟️</span>Стадион</button>
+    <button type="button data-page="store"><span>🎁</span>Паки</button>
+    <button type="button data-page="club"><span>🏟️</span>Клуб</button>
   </nav>
 </aside>
 <main>
@@ -1525,9 +1525,9 @@ function go(page){
     b.classList.toggle("active",b.dataset.page===page);
   });
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo(0,0);
 }
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();go(b.dataset.page);}));
 function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2300)}
 
 let selectedCrest="🛡️";
