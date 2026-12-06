@@ -2289,7 +2289,7 @@ function updateMatch(){
  const owner=s.players[s.ball.owner], attackingRight=owner.team===0;
  // Each player moves toward a formation point shifted toward the ball.
  s.players.forEach(p=>{
-   const baseX=(p.num===1?.08:p.num<=5?.20:p.num<=9?.39:.60)*(p.home?1:-1);
+   const baseX=p.num===1?.08:p.num<=5?.20:p.num<=9?.39:.60;
    const bx=p.home?baseX:1-baseX;
    const by=(p.num===1?.5:p.num<=5?.18+(p.num-2)*.16:p.num<=9?.18+(p.num-6)*.16:.34+(p.num-10)*.30);
    const shift=(p.home?1:-1)*Math.max(-.12,Math.min(.12,(s.ball.x/s.w-.5)*.24));
