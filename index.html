@@ -1654,7 +1654,7 @@ function renderSquadCollection(){
  const fragment=[];
  for(const x of visible.slice(0,squadVisibleCount)){
   const p=x.p, rarity=rarityOf(Number(p[3])), color=rarityColors[rarity]||"#8296A8";
-  fragment.push('<div class="player player-collectible '+("'+("player-"+rarity.toLowerCase())+'")+ '"><div class="playerhead"><div><div class="playername">'+String(p[0]||"Футболист")+'</div><div class="playerpos">'+String(p[1]||"—")+' · '+String(p[2]||"—")+' лет</div><div style="font-size:10px;font-weight:900;color:'+color+';margin-top:5px">'+rarity+'</div></div><div class="rating" style="color:'+color+'">'+String(p[3]||0)+'</div></div><button class="btn secondary full" style="margin-top:10px" onclick="sellSquadPlayer('+x.i+')">Продать за '+fmt(getPlayerSellPrice(p))+' ₽</button></div>');
+  fragment.push('<div class="player player-collectible player-'+rarity.toLowerCase()+'"><div class="playerhead"><div><div class="playername">'+String(p[0]||"Футболист")+'</div><div class="playerpos">'+String(p[1]||"—")+' · '+String(p[2]||"—")+' лет</div><div style="font-size:10px;font-weight:900;color:'+color+';margin-top:5px">'+rarity+'</div></div><div class="rating" style="color:'+color+'">'+String(p[3]||0)+'</div></div><button class="btn secondary full" style="margin-top:10px" onclick="sellSquadPlayer('+x.i+')">Продать за '+fmt(getPlayerSellPrice(p))+' ₽</button></div>');
  }
  list.innerHTML=fragment.join("")||'<div class="empty">В этой категории пока нет футболистов</div>';
  if(visible.length>squadVisibleCount)list.innerHTML+='<button class="btn secondary full" style="margin-top:12px" onclick="showMoreSquadPlayers()">Показать ещё · '+(visible.length-squadVisibleCount)+'</button>';
