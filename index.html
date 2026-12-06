@@ -861,6 +861,25 @@ body::before{
   linear-gradient(145deg,#403025,#211d28 65%,#111018);
 }
 
+
+/* ===== EXPANDED CLUB IDENTITY CREATOR ===== */
+.club-creator{width:min(560px,100%);max-height:88vh;overflow-y:auto;padding:20px;background:linear-gradient(145deg,#211D2B,#111018 78%);border-color:#594675}
+.club-creator-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
+.club-creator-head h2{margin:5px 0 4px;font-size:21px}
+.club-creator-head p{margin:0;color:var(--muted);font-size:12px}
+.club-live-preview{min-width:112px;padding:12px 9px;border:1px solid #514363;border-radius:15px;text-align:center;background:linear-gradient(145deg,#30253B,#17141F);display:flex;flex-direction:column;align-items:center;gap:4px}
+.club-live-preview div{width:55px;height:60px;clip-path:polygon(0 0,100% 0,90% 75%,50% 100%,10% 75%);display:grid;place-items:center;font-size:30px;color:#101018;box-shadow:0 0 22px #39D99A44}
+.club-live-preview small{font-size:8px;letter-spacing:1.5px;color:#B5A9C6}
+.club-live-preview b{font-size:11px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crest-choices{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.crest-choice{width:100%;height:44px;border-radius:11px;font-size:23px;background:linear-gradient(145deg,#30283A,#1A1722);border:1px solid #493A5B;transition:transform .18s,border-color .18s,background .18s}
+.crest-choice.selected{outline:none;border-color:#39D99A;background:linear-gradient(145deg,#244C40,#302442);box-shadow:0 0 0 2px #39D99A33,0 5px 16px #0005}
+.crest-choice:active{transform:scale(.94)}
+.club-color-choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:4px 2px}
+.club-color-choices .swatch{width:100%;height:35px;border-radius:10px;border:2px solid rgba(255,255,255,.13)}
+.club-color-choices .swatch.selected{outline:2px solid #F4F1F8;outline-offset:3px;transform:scale(1.04)}
+@media(max-width:440px){.club-creator{padding:16px}.club-creator-head{align-items:flex-start}.club-live-preview{min-width:94px;padding:9px 6px}.club-live-preview div{width:46px;height:50px;font-size:26px}.crest-choices{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.crest-choice{height:42px}.club-color-choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}}
+
 </style>
 </head>
 <body>
@@ -1240,13 +1259,17 @@ body::before{
 </main>
 </div>
 </div>
-<div class="overlay" id="clubModal"><div class="modal"><h2>Создай свою легенду</h2><p>Настрой название и цвета клуба. Это можно изменить позже.</p>
- <div class="field"><label>НАЗВАНИЕ КЛУБА</label><input id="clubInput" maxlength="22" value="Легаси ФК" placeholder="Например, Север Юнайтед"></div>
- <div class="field"><label>ЭМБЛЕМА КЛУБА</label><div class="colors crest-choices">
-  <button class="swatch crest-choice selected" data-crest="🛡️">🛡️</button><button class="swatch crest-choice" data-crest="🦁">🦁</button><button class="swatch crest-choice" data-crest="🐺">🐺</button><button class="swatch crest-choice" data-crest="⚡">⚡</button><button class="swatch crest-choice" data-crest="👑">👑</button>
+<div class="overlay" id="clubModal"><div class="modal club-creator">
+ <div class="club-creator-head"><div><div class="tag">CLUB IDENTITY STUDIO</div><h2>Создай свою легенду</h2><p>Собери уникальную эмблему и фирменные цвета клуба.</p></div><div class="club-live-preview"><div id="clubPreviewCrest">🛡️</div><small>ТВОЙ КЛУБ</small><b id="clubPreviewName">Легаси ФК</b></div></div>
+ <div class="field"><label>НАЗВАНИЕ КЛУБА</label><input id="clubInput" maxlength="22" value="Легаси ФК" placeholder="Например, Север Юнайтед" oninput="updateClubPreview()"></div>
+ <div class="field"><label>ВЫБЕРИ СИМВОЛ ЭМБЛЕМЫ</label><div class="crest-choices">
+  <button class="swatch crest-choice selected" data-crest="🛡️">🛡️</button><button class="swatch crest-choice" data-crest="🦁">🦁</button><button class="swatch crest-choice" data-crest="🐺">🐺</button><button class="swatch crest-choice" data-crest="⚡">⚡</button><button class="swatch crest-choice" data-crest="👑">👑</button><button class="swatch crest-choice" data-crest="🐉">🐉</button><button class="swatch crest-choice" data-crest="🦅">🦅</button><button class="swatch crest-choice" data-crest="🐻">🐻</button><button class="swatch crest-choice" data-crest="🐯">🐯</button><button class="swatch crest-choice" data-crest="🦈">🦈</button><button class="swatch crest-choice" data-crest="🔥">🔥</button><button class="swatch crest-choice" data-crest="🌪️">🌪️</button><button class="swatch crest-choice" data-crest="💎">💎</button><button class="swatch crest-choice" data-crest="☠️">☠️</button><button class="swatch crest-choice" data-crest="🌟">🌟</button><button class="swatch crest-choice" data-crest="⚔️">⚔️</button><button class="swatch crest-choice" data-crest="🏆">🏆</button><button class="swatch crest-choice" data-crest="🐍">🐍</button><button class="swatch crest-choice" data-crest="🦊">🦊</button><button class="swatch crest-choice" data-crest="🦬">🦬</button><button class="swatch crest-choice" data-crest="🌙">🌙</button><button class="swatch crest-choice" data-crest="☀️">☀️</button><button class="swatch crest-choice" data-crest="🔱">🔱</button><button class="swatch crest-choice" data-crest="🏹">🏹</button>
  </div></div>
- <div class="field"><label>ЦВЕТ ЭМБЛЕМЫ</label><div class="colors"><button class="swatch selected" data-color="#78e1a4" style="background:#78e1a4"></button><button class="swatch" data-color="#79b9ff" style="background:#79b9ff"></button><button class="swatch" data-color="#f0b968" style="background:#f0b968"></button><button class="swatch" data-color="#c59cff" style="background:#c59cff"></button><button class="swatch" data-color="#ff8585" style="background:#ff8585"></button></div></div>
- <div class="modalactions"><button class="btn secondary" onclick="closeClubModal()">Отмена</button><button class="btn" onclick="saveClub()">Сохранить</button></div></div></div>
+ <div class="field"><label>ФИРМЕННЫЙ ЦВЕТ</label><div class="club-color-choices">
+  <button class="swatch selected" data-color="#39D99A" style="background:#39D99A" aria-label="Изумрудный"></button><button class="swatch" data-color="#D8B66A" style="background:#D8B66A" aria-label="Золотой"></button><button class="swatch" data-color="#9B72F2" style="background:#9B72F2" aria-label="Фиолетовый"></button><button class="swatch" data-color="#E84D5B" style="background:#E84D5B" aria-label="Красный"></button><button class="swatch" data-color="#4D91E8" style="background:#4D91E8" aria-label="Синий"></button><button class="swatch" data-color="#28C7D9" style="background:#28C7D9" aria-label="Бирюзовый"></button><button class="swatch" data-color="#F07835" style="background:#F07835" aria-label="Оранжевый"></button><button class="swatch" data-color="#E7E7EF" style="background:#E7E7EF" aria-label="Серебряный"></button><button class="swatch" data-color="#D45CA8" style="background:#D45CA8" aria-label="Розовый"></button><button class="swatch" data-color="#8DB34A" style="background:#8DB34A" aria-label="Оливковый"></button><button class="swatch" data-color="#A9B6C8" style="background:#A9B6C8" aria-label="Стальной"></button><button class="swatch" data-color="#7B3F35" style="background:#7B3F35" aria-label="Бордовый"></button>
+ </div></div>
+ <div class="modalactions"><button class="btn secondary" onclick="closeClubModal()">Отмена</button><button class="btn" onclick="saveClub()">Сохранить клуб</button></div>
+ </div></div>
 
 <div class="overlay" id="matchModal"><div class="modal" style="width:min(650px,100%)">
  <div class="panelhead"><div><div class="tag">LIVE MATCH ENGINE</div><h2 style="margin-top:5px">Матч в прямом эфире</h2></div><span class="pill" id="matchClock">00:00</span></div>
@@ -1666,16 +1689,23 @@ document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",e
 function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2300)}
 
 let selectedCrest="🛡️";
+function updateClubPreview(){
+ const crest=document.getElementById("clubPreviewCrest");
+ const name=document.getElementById("clubPreviewName");
+ if(crest){crest.textContent=selectedCrest;crest.style.background="linear-gradient(145deg,"+(state.color||"#39D99A")+","+(state.color||"#39D99A")+"bb)";}
+ if(name)name.textContent=document.getElementById("clubInput")?.value.trim()||"Твой клуб";
+}
 function openClubModal(){
  document.getElementById("clubInput").value=state.club;
  selectedCrest=state.crest||"🛡️";
  document.querySelectorAll(".crest-choice").forEach(x=>x.classList.toggle("selected",x.dataset.crest===selectedCrest));
  document.querySelectorAll(".swatch[data-color]").forEach(x=>x.classList.toggle("selected",x.dataset.color===state.color));
+ updateClubPreview();
  document.getElementById("clubModal").classList.add("show");
 }
 function closeClubModal(){if(!state.setupComplete){toast("Сначала создай клуб");return;}document.getElementById("clubModal").classList.remove("show");}
-document.querySelectorAll(".swatch[data-color]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".swatch[data-color]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.color=b.dataset.color;}));
-document.querySelectorAll(".crest-choice").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".crest-choice").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedCrest=b.dataset.crest;}));
+document.querySelectorAll(".swatch[data-color]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".swatch[data-color]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");state.color=b.dataset.color;updateClubPreview();}));
+document.querySelectorAll(".crest-choice").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".crest-choice").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedCrest=b.dataset.crest;updateClubPreview();}));
 function saveClub(){
  const n=document.getElementById("clubInput").value.trim();if(!n){toast("Введи название клуба");return;}
  state.club=n;state.crest=selectedCrest;state.setupComplete=true;
