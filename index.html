@@ -1403,6 +1403,8 @@ function render(){
  ["topMoney","statMoney","financeMoney"].forEach(id=>set(id,fmt(state.money)+(id==="topMoney"?"":" ₽")));
  set("teamPower",state.power);set("fans",fmt(state.fans));set("tacticPower",state.power);
  set("transferCount","Игроков: "+state.players.length);set("benchCount",state.players.slice(11).length+" игроков");
+console.log("КОЛИЧЕСТВО ИГРОКОВ:",state.players.length);
+console.log("РАЗМЕР СОХРАНЕНИЯ:",JSON.stringify(state).length);
  set("leagueMatchesCount",state.leaguePlayed||0);set("homeLeagueMatches",state.leaguePlayed||0);
  paintCrests();
  const formation=document.getElementById("formationSelect");if(formation)formation.value=state.formation;
