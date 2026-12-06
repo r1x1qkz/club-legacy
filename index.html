@@ -1007,6 +1007,25 @@ function buyTransferPlayer(index){
  persist();toast(p[0]+" подписан!");
 }
 
+function getPlayerSellPrice(p){
+ const rarity=rarityOf(Number(p[3]));
+
+ const ranges={
+  COMMON:[5000,12000],
+  UNCOMMON:[12000,25000],
+  RARE:[25000,45000],
+  EPIC:[45000,75000],
+  LEGENDARY:[80000,140000],
+  ELITE:[150000,250000],
+  ICON:[300000,500000]
+ };
+
+ const range=ranges[rarity];
+ if(!range)return 0;
+
+ const power=Math.max(50,Math.min(120,Number(p[3])));
+ return Math.round(range[0]+(range[1]-range[0])*(power-50)/70);
+}
 function sellSquadPlayer(index){
  if(index<11){
   toast("Нельзя продавать игроков стартового состава!");
@@ -1035,7 +1054,7 @@ function sellSquadPlayer(index){
  }
 
  const power=Math.max(50,Math.min(120,Number(p[3])));
- const price=Math.round(
+ const price=const price=getPlayerSellPrice(p);
   range[0]+(range[1]-range[0])*(power-50)/70
  );
 
