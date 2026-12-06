@@ -914,6 +914,44 @@ body::before{
 .stadium-visual.level-4 .stadium-bowl,.stadium-visual.level-5 .stadium-bowl{border-width:16px;inset:5% 2% 4%;box-shadow:0 0 0 5px #d8b66a88,0 0 30px #d8b66a33,inset 0 0 0 6px #9b72f2}
 @media(max-width:560px){.home-hero{padding:20px;min-height:205px}.home-hero-crest{right:3%;width:92px;height:105px;font-size:52px;opacity:.45}.home-hero-copy{max-width:75%}.home-hero h1{font-size:25px}.home-identity-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.home-identity-strip>div{padding:10px}.stadium-visual{height:205px}.stadium-bowl{left:5%;right:5%}.stadium-field{left:16%;right:16%}}
 
+
+/* ===== COLLECTIBLE PLAYER FRAMES ===== */
+.player-collectible{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid var(--rarity-color,#8296A8)!important;
+ border-radius:18px!important;
+ background:
+  linear-gradient(145deg,rgba(var(--rarity-rgb,130,150,168),.17),transparent 42%),
+  linear-gradient(160deg,#191722 0%,#111018 58%,#0b0c12 100%)!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 0 0 1px rgba(255,255,255,.035),inset 0 0 24px rgba(var(--rarity-rgb,130,150,168),.07);
+}
+.player-collectible:before{
+ content:"";position:absolute;inset:5px;border-radius:13px;pointer-events:none;z-index:-1;
+ border:1px solid rgba(var(--rarity-rgb,130,150,168),.22);
+}
+.player-collectible:after{
+ content:"";position:absolute;top:-55%;left:-70%;width:48%;height:210%;
+ transform:rotate(24deg);pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+ animation:collectibleSweep 7s ease-in-out infinite;
+}
+@keyframes collectibleSweep{0%,68%{left:-70%;opacity:0}78%{opacity:.8}100%{left:140%;opacity:0}}
+.player-common{--rarity-color:#8296A8;--rarity-rgb:130,150,168}
+.player-uncommon{--rarity-color:#39BDAA;--rarity-rgb:57,189,170}
+.player-rare{--rarity-color:#3979C9;--rarity-rgb:57,121,201}
+.player-epic{--rarity-color:#8061C9;--rarity-rgb:128,97,201}
+.player-legendary{--rarity-color:#E5D6A0;--rarity-rgb:229,214,160}
+.player-elite{--rarity-color:#D85D78;--rarity-rgb:216,93,120}
+.player-icon{--rarity-color:#D18B54;--rarity-rgb:209,139,84}
+.player-collectible.player-uncommon{border-width:1.5px!important;box-shadow:0 0 12px rgba(57,189,170,.15),inset 0 0 22px rgba(57,189,170,.08)}
+.player-collectible.player-rare{border-width:2px!important;box-shadow:0 0 15px rgba(57,121,201,.2),inset 0 0 24px rgba(57,121,201,.1)}
+.player-collectible.player-epic{border:2px solid #8061C9!important;box-shadow:0 0 18px rgba(128,97,201,.3),inset 0 0 30px rgba(128,97,201,.13)}
+.player-collectible.player-legendary{border:2px solid #E5D6A0!important;box-shadow:0 0 20px rgba(229,214,160,.28),0 0 42px rgba(229,214,160,.1),inset 0 0 32px rgba(229,214,160,.12)}
+.player-collectible.player-elite{border:2px solid #D85D78!important;box-shadow:0 0 22px rgba(216,93,120,.32),0 0 46px rgba(216,93,120,.12),inset 0 0 34px rgba(216,93,120,.13)}
+.player-collectible.player-icon{border:2px solid #D18B54!important;box-shadow:0 0 25px rgba(209,139,84,.42),0 0 58px rgba(209,139,84,.17),inset 0 0 38px rgba(255,204,130,.16)}
+.player-collectible .playerhead,.player-collectible .playerstats,.player-collectible .bar,.player-collectible .tag,.player-collectible h2,.player-collectible p,.player-collectible .rating{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.player-collectible:after{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1616,14 +1654,14 @@ function renderSquadCollection(){
  const fragment=[];
  for(const x of visible.slice(0,squadVisibleCount)){
   const p=x.p, rarity=rarityOf(Number(p[3])), color=rarityColors[rarity]||"#8296A8";
-  fragment.push('<div class="player" style="border:1px solid '+color+'"><div class="playerhead"><div><div class="playername">'+String(p[0]||"Футболист")+'</div><div class="playerpos">'+String(p[1]||"—")+' · '+String(p[2]||"—")+' лет</div><div style="font-size:10px;font-weight:900;color:'+color+';margin-top:5px">'+rarity+'</div></div><div class="rating" style="color:'+color+'">'+String(p[3]||0)+'</div></div><button class="btn secondary full" style="margin-top:10px" onclick="sellSquadPlayer('+x.i+')">Продать за '+fmt(getPlayerSellPrice(p))+' ₽</button></div>');
+  fragment.push('<div class="player player-collectible '+("'+("player-"+rarity.toLowerCase())+'")+ '"><div class="playerhead"><div><div class="playername">'+String(p[0]||"Футболист")+'</div><div class="playerpos">'+String(p[1]||"—")+' · '+String(p[2]||"—")+' лет</div><div style="font-size:10px;font-weight:900;color:'+color+';margin-top:5px">'+rarity+'</div></div><div class="rating" style="color:'+color+'">'+String(p[3]||0)+'</div></div><button class="btn secondary full" style="margin-top:10px" onclick="sellSquadPlayer('+x.i+')">Продать за '+fmt(getPlayerSellPrice(p))+' ₽</button></div>');
  }
  list.innerHTML=fragment.join("")||'<div class="empty">В этой категории пока нет футболистов</div>';
  if(visible.length>squadVisibleCount)list.innerHTML+='<button class="btn secondary full" style="margin-top:12px" onclick="showMoreSquadPlayers()">Показать ещё · '+(visible.length-squadVisibleCount)+'</button>';
 }
 function renderPlayerCard(p,i,market=false){
  const r=rarityInfo(p[3]),salary=2200+Number(p[3])*65,contract=Number(p[5]??36);
- return `<div class="player ${r.className}" style="border:1px solid ${r.color}">
+ return `<div class="player player-collectible ${r.className}">
   <div class="playerhead"><div><div class="playername">${p[0]}</div><div class="playerpos">${p[1]} · ${p[2]} лет</div><div style="font-size:10px;font-weight:900;letter-spacing:1px;color:${r.color};margin-top:5px">${r.name}</div></div><div class="rating" style="color:${r.color}">${p[3]}</div></div>
   <div class="bar"><i style="width:${Math.min(100,p[4])}%;background:${r.color}"></i></div>
   <div class="playerstats"><span>Потенциал <b>${p[4]}</b></span>${market?`<span>Цена <b>${fmt(getPlayerPrice(p))} ₽</b></span>`:`<span>Зарплата <b>${fmt(salary)} ₽/мес.</b></span><span>Контракт <b>${contract} мес.</b></span>`}</div>
@@ -1657,7 +1695,7 @@ try{renderFinance();}catch(e){console.error("ОШИБКА ФИНАНСОВ:",e);
  const market=document.getElementById("transferPlayers");if(market)market.innerHTML=state.transferMarket.map((p,i)=>renderPlayerCard(p,i,true)).join("")||'<div class="empty">Рынок обновляется. Сыграй ещё несколько матчей.</div>';
  const marketMeta=document.querySelector("#page-transfers .panelhead .pill");if(marketMeta)marketMeta.textContent="Предложений: "+state.transferMarket.length;
  const packRates=document.getElementById("dropRates");if(packRates&&!packRates.dataset.ready)renderDropRates();
- const packResults=document.getElementById("packResults");if(packResults&&Array.isArray(state.lastPack)&&state.lastPack.length){packResults.innerHTML=state.lastPack.map(p=>{const r=rarityInfo(p[3]);return `<div class="player ${r.className}" style="border:1px solid ${r.color}"><div class="tag" style="color:${r.color}">${r.name}</div><h2 style="margin:9px 0">${p[0]}</h2><div class="playerpos">${p[1]} · ${p[2]} лет</div><div class="rating" style="display:inline-block;margin-top:10px;color:${r.color}">${p[3]} OVR</div></div>`;}).join("");}
+ const packResults=document.getElementById("packResults");if(packResults&&Array.isArray(state.lastPack)&&state.lastPack.length){packResults.innerHTML=state.lastPack.map(p=>{const r=rarityInfo(p[3]);return `<div class="player player-collectible ${r.className}"><div class="tag" style="color:${r.color}">${r.name}</div><h2 style="margin:9px 0">${p[0]}</h2><div class="playerpos">${p[1]} · ${p[2]} лет</div><div class="rating" style="display:inline-block;margin-top:10px;color:${r.color}">${p[3]} OVR</div></div>`;}).join("");}
 }
 
 let selectedSquadPlayer = null;
