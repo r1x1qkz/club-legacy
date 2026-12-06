@@ -972,6 +972,29 @@ html{scroll-behavior:smooth}
  .overlay.show,.overlay.show .modal{animation:none!important}
  .nav button,.btn,.action,.player,.panel,.stat,.modal,.overlay{transition:none!important}
 }
+
+/* ===== LIVING TACTICS BOARD ===== */
+.tactic-board-panel{overflow:hidden}
+.tactic-board{position:relative;height:330px;overflow:hidden;border:1px solid rgba(214,255,226,.38);border-radius:16px;background:repeating-linear-gradient(90deg,#17613f 0,#17613f 10%,#1b7048 10%,#1b7048 20%);box-shadow:inset 0 0 45px #061b16}
+.tactic-board:before{content:"";position:absolute;inset:9px;border:1.5px solid #d9f6df9c;border-radius:4px}
+.tactic-board:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.5px solid #d9f6df9c}
+.tactic-half{position:absolute;left:50%;top:50%;width:82px;height:82px;border:1.5px solid #d9f6df9c;border-radius:50%;transform:translate(-50%,-50%)}
+.tactic-circle{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#eaffed;transform:translate(-50%,-50%)}
+.tactic-box{position:absolute;top:27%;height:46%;width:15%;border:1.5px solid #d9f6df9c}
+.tactic-box.left{left:9px;border-left:0}.tactic-box.right{right:9px;border-right:0}
+.tactic-ball{position:absolute;left:51%;top:47%;z-index:2;font-size:17px;filter:drop-shadow(0 2px 3px #001);animation:tacticBallFloat 3.8s ease-in-out infinite alternate}
+.tactic-dot{position:absolute;z-index:3;width:29px;height:29px;display:grid;place-items:center;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#baffd8,#39d99a);border:2px solid #f1fff5;color:#063324;box-shadow:0 3px 12px #0019,0 0 13px #39d99a55;animation:tacticPlayerIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--dot-delay)}
+.tactic-dot b{font-size:10px}
+.tactic-dot small{position:absolute;top:30px;left:50%;transform:translateX(-50%);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#fff;text-shadow:0 1px 4px #001;font-weight:800}
+.tactic-dot.keeper{background:linear-gradient(145deg,#f1d99a,#c99a4a);color:#392609;box-shadow:0 3px 12px #0019,0 0 13px #d8b66a66}
+.tactic-dot.attacker{background:linear-gradient(145deg,#c7b5ff,#9270e8);color:#21133f;box-shadow:0 3px 12px #0019,0 0 13px #9b7ae866}
+.tactic-board-legend{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.tactic-board-legend>span:first-child{display:flex;align-items:center;gap:8px;font-size:12px;color:#dcefe4}
+.tactic-board-legend i{width:9px;height:9px;border-radius:50%;background:#39d99a;box-shadow:0 0 9px #39d99a}
+@keyframes tacticPlayerIn{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
+@keyframes tacticBallFloat{0%{transform:translate(-10px,8px) rotate(-12deg)}100%{transform:translate(24px,-12px) rotate(18deg)}}
+@media(max-width:600px){.tactic-board{height:285px}.tactic-half{width:65px;height:65px}.tactic-dot{width:25px;height:25px}.tactic-dot small{top:26px;font-size:8px;max-width:60px}}
+@media(prefers-reduced-motion:reduce){.tactic-dot,.tactic-ball{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1297,7 +1320,15 @@ html{scroll-behavior:smooth}
 
 
 <section class="page" id="page-tactics">
- <div class="welcome"><div><div class="tag">ТРЕНЕРСКИЙ ШТАБ</div><h1>Тактика и состав</h1><p>Подбери схему под сильные стороны своей команды.</p></div><span class="pill">⚽ <span id="tacticPower">62</span> сила</span></div>
+ <div class="welcome"><div><div class="tag">ТРЕНЕРСКИЙ ШТАБ</div><h1>Тактика и состав</h1><p>Управляй расстановкой, темпом и поведением команды на поле.</p></div><span class="pill">⚽ <span id="tacticPower">62</span> сила</span></div>
+ <div class="panel tactic-board-panel">
+  <div class="panelhead"><div><h2>Тактическая доска</h2><span class="muted small">ТВОЯ КОМАНДА · ВИД СВЕРХУ</span></div><span class="tag" id="tacticBoardFormation">4-3-3</span></div>
+  <div class="tactic-board" id="tacticBoard">
+   <div class="tactic-half"></div><div class="tactic-circle"></div><div class="tactic-box left"></div><div class="tactic-box right"></div>
+   <div class="tactic-ball">⚽</div>
+  </div>
+  <div class="tactic-board-legend"><span><i></i> Основной состав</span><span class="muted small" id="tacticBoardSummary">11 игроков на поле</span></div>
+ </div>
  <div class="cols">
   <div class="panel">
    <div class="panelhead"><h2>Тактическая схема</h2><span class="muted small">ВЛИЯЕТ НА СИМУЛЯЦИЮ</span></div>
@@ -1874,10 +1905,41 @@ function setFormation(v){
  state.formation=v;
  autoArrangeSquad();
  persist();
+ renderStartingEleven();
+ renderTacticBoard();
  toast("Схема изменена: "+v+" · состав обновлён");
 }
-function setStyle(v){state.playStyle=v;persist();toast("Стиль игры сохранён")}
-function setTempo(v){state.tempo=v;persist();toast("Интенсивность обновлена")}
+function setStyle(v){state.playStyle=v;persist();renderTacticBoard();toast("Стиль игры сохранён")}
+function setTempo(v){state.tempo=v;persist();renderTacticBoard();toast("Интенсивность обновлена")}
+function renderTacticBoard(){
+ const board=document.getElementById("tacticBoard");
+ if(!board)return;
+ const layouts={
+  "4-3-3":[[8,50],[23,14],[23,38],[23,62],[23,86],[43,27],[43,50],[43,73],[67,20],[71,50],[67,80]],
+  "4-4-2":[[8,50],[23,14],[23,38],[23,62],[23,86],[44,14],[44,38],[44,62],[44,86],[70,37],[70,63]],
+  "4-2-3-1":[[8,50],[23,14],[23,38],[23,62],[23,86],[40,38],[40,62],[59,20],[59,50],[59,80],[77,50]],
+  "5-3-2":[[8,50],[21,10],[21,30],[21,50],[21,70],[21,90],[44,25],[44,50],[44,75],[70,38],[70,62]]
+ };
+ const slots=layouts[state.formation]||layouts["4-3-3"];
+ const players=state.players.slice(0,11);
+ const styleNames={balanced:"Сбалансированно",press:"Высокий прессинг",possession:"Контроль мяча",counter:"Контратаки"};
+ const tempoNames={normal:"Обычный темп",high:"Высокий темп",low:"Экономия сил"};
+ board.querySelectorAll(".tactic-dot").forEach(n=>n.remove());
+ players.forEach((p,i)=>{
+  const dot=document.createElement("div");
+  dot.className="tactic-dot "+(i===0?"keeper":"")+(i>=8?" attacker":"");
+  dot.style.left=slots[i][0]+"%";
+  dot.style.top=slots[i][1]+"%";
+  dot.style.setProperty("--dot-delay",(i*.07)+"s");
+  dot.innerHTML='<b>'+(i+1)+'</b><small>'+String(p[0]||"Игрок").split(" ").slice(-1)[0].slice(0,9)+'</small>';
+  dot.title=p[0]+" · "+p[1]+" · "+p[3]+" OVR";
+  board.appendChild(dot);
+ });
+ const formation=document.getElementById("tacticBoardFormation");
+ if(formation)formation.textContent=state.formation;
+ const summary=document.getElementById("tacticBoardSummary");
+ if(summary)summary.textContent=(players.length||0)+" игроков · "+(styleNames[state.playStyle]||"Сбалансированно")+" · "+(tempoNames[state.tempo]||"Обычный темп");
+}
 function renderStartingEleven(){
  const el=document.getElementById("startingEleven");
  if(!el)return;
@@ -1900,6 +1962,7 @@ function renderStartingEleven(){
 
  const hint=document.getElementById("tacticHint");
 if(hint) hint.textContent=hints[state.formation]||"Тактика сохранена.";
+ renderTacticBoard();
 }
 function renderStadiumVisual(){
  const el=document.getElementById("stadiumVisual");if(!el)return;
