@@ -1559,6 +1559,36 @@ function rollRarity(pack){
  for(const [rarity,chance] of pack.odds){sum+=chance;if(roll<sum)return rarity;}
  return pack.odds[pack.odds.length-1][0];
 }
+
+function showIconReveal(p){
+ const r=rarityInfo(p[3]);
+
+ const old=document.getElementById("iconReveal");
+ if(old)old.remove();
+
+ const overlay=document.createElement("div");
+ overlay.id="iconReveal";
+
+ overlay.innerHTML=`
+   <div class="icon-rays"></div>
+   <div class="icon-content">
+     <div class="icon-title">I C O N</div>
+     <div class="icon-player">
+       <div style="font-size:13px;letter-spacing:4px;color:#e8c27d">CLUB LEGACY</div>
+       <h2>${p[0]}</h2>
+       <div style="font-size:16px">${p[1]} · ${p[2]} лет</div>
+       <div class="icon-rating">${p[3]}</div>
+       <div class="icon-subtitle">ТЫ ПОЛУЧИЛ ЛЕГЕНДУ</div>
+     </div>
+     <button class="icon-close" onclick="document.getElementById('iconReveal').remove()">
+       ЗАБРАТЬ ЛЕГЕНДУ
+     </button>
+   </div>
+ `;
+
+ document.body.appendChild(overlay);
+}
+
 function openPack(key){
  const pack=PACKS[key];if(!pack)return;
  if(state.money<pack.cost){toast("Недостаточно денег для этого пака");return;}
