@@ -1006,13 +1006,49 @@ function buyTransferPlayer(index){
  state.money-=price;recordTransaction("Покупка футболиста",-price,p[0]);state.players.push([...p]);state.transferMarket.splice(index,1);recalculatePower();
  persist();toast(p[0]+" подписан!");
 }
+
 function sellSquadPlayer(index){
- if(index<11){toast("Нельзя продавать игроков стартового состава!");return;}
- const p=state.players[index];if(!p)return;
- const price=Math.round(getPlayerPrice(p)*.65);
+ if(index<11){
+  toast("Нельзя продавать игроков стартового состава!");
+  return;
+ }
+
+ const p=state.players[index];
+ if(!p)return;
+
+ const rarity=rarityOf(Number(p[3]));
+
+ const ranges={
+  COMMON:[5000,12000],
+  UNCOMMON:[12000,25000],
+  RARE:[25000,45000],
+  EPIC:[45000,75000],
+  LEGENDARY:[80000,140000],
+  ELITE:[150000,250000],
+  ICON:[300000,500000]
+ };
+
+ const range=ranges[rarity];
+ if(!range){
+  toast("Ошибка определения редкости игрока");
+  return;
+ }
+
+ const power=Math.max(50,Math.min(120,Number(p[3])));
+ const price=Math.round(
+  range[0]+(range[1]-range[0])*(power-50)/70
+ );
+
  if(!confirm("Продать "+p[0]+" за "+fmt(price)+" ₽?"))return;
- state.money+=price;recordTransaction("Продажа футболиста",price,p[0]);state.players.splice(index,1);recalculatePower();persist();toast("Футболист продан!");
+
+ state.money+=price;
+ recordTransaction("Продажа футболиста",price,p[0]);
+ state.players.splice(index,1);
+ recalculatePower();
+ persist();
+ toast("Футболист продан!");
 }
+
 function persist(){localStorage.setItem("clubLegacySaveV4",JSON.stringify(state));render();}
 function crestText(){return state.crest||((state.club.trim()[0]||"К").toUpperCase())}
 function paintCrests(){["sideCrest","homeMatchCrest","largeCrest"].forEach(id=>{let e=document.getElementById(id);e.textContent=crestText();e.style.background=`linear-gradient(145deg,${state.color},${state.color}bb)`});}
