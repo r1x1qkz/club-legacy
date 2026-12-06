@@ -1589,26 +1589,62 @@ function showIconReveal(p){
  document.body.appendChild(overlay);
 }
 
+
 function openPack(key){
- const pack=PACKS[key];if(!pack)return;
- if(state.money<pack.cost){toast("Недостаточно денег для этого пака");return;}
- state.money-=pack.cost;recordTransaction("Покупка пака",-pack.cost,pack.title);
- const pulled=[randomPlayer(rollRarity(pack)),randomPlayer(rollRarity(pack))];
- pulled.forEach(p=>{p[5]=36;state.players.push(p);});recalculatePower();
+ const pack=PACKS[key];
+ if(!pack)return;
+
+ if(state.money<pack.cost){
+  toast("Недостаточно денег для этого пака");
+  return;
+ }
+
+ state.money-=pack.cost;
+ recordTransaction("Покупка пака",-pack.cost,pack.title);
+
+ const pulled=[
+  randomPlayer(rollRarity(pack)),
+  randomPlayer(rollRarity(pack))
+ ];
+
+ pulled.forEach(p=>{
+  p[5]=36;
+  state.players.push(p);
+ });
+
+ recalculatePower();
  state.lastPack=pulled.map(p=>[...p]);
  persist();
+
  const result=document.getElementById("packResults");
- if(result)result.innerHTML=pulled.map(p=>{const r=rarityInfo(p[3]);return `<div class="player ${r.className}" style="border:1px solid ${r.color}"><div class="tag" style="color:${r.color}">${r.name}</div><h2 style="margin:9px 0">${p[0]}</h2><div class="playerpos">${p[1]} · ${p[2]} лет</div><div class="rating" style="display:inline-block;margin-top:10px;color:${r.color}">${p[3]} OVR</div></div>`;}).join("");
- toast("Пак "+pack.title+" открыт! Получено 2 футболиста.");
+
+ if(result){
+  result.innerHTML=pulled.map(p=>{
+   const r=rarityInfo(p[3]);
+   return `<div class="player ${r.className}" style="border:1px solid ${r.color}">
+    <div class="tag" style="color:${r.color}">${r.name}</div>
+    <h2 style="margin:9px 0">${p[0]}</h2>
+    <div class="playerpos">${p[1]} · ${p[2]} лет</div>
+    <div class="rating" style="display:inline-block;margin-top:10px;color:${r.color}">${p[3]} OVR</div>
+   </div>`;
+  }).join("");
+ }
+
+ const iconPlayer=pulled.find(p=>p[3]>=115 && p[3]<=120);
+
+ if(iconPlayer){
+  setTimeout(()=>{
+   if(typeof showIconReveal==="function"){
+    showIconReveal(iconPlayer);
+   }else{
+    toast("ICON выпал! Но анимация не найдена.");
+   }
+  },400);
+ }else{
+  toast("Пак "+pack.title+" открыт! Получено 2 футболиста.");
+ }
 }
 
-let matchTimer=null, matchFrame=null, matchState=null;
-function setupCanvas(){
- const canvas=document.getElementById("matchCanvas"), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
- canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));
- const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
- return {canvas,ctx,w:rect.width,h:rect.height};
-}
 function createMatchState(){
  const {w,h}=setupCanvas();
 
