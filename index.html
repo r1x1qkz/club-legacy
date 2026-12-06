@@ -1411,7 +1411,7 @@ console.log("РАЗМЕР СОХРАНЕНИЯ:",JSON.stringify(state).length);
  const style=document.getElementById("styleSelect");if(style)style.value=state.playStyle;
  const tempo=document.getElementById("tempoSelect");if(tempo)tempo.value=state.tempo;
  const players=document.getElementById("players");if(players)players.innerHTML=state.players.slice(0,11).map((p,i)=>`<div onclick="selectSquadPlayer(${i})">${renderPlayerCard(p,i)}</div>`).join("");
- const bench=document.getElementById("benchPlayers");if(bench)bench.innerHTML=state.players.slice(11).map((p,i)=>`<div onclick="selectSquadPlayer(${i+11})">${renderPlayerCard(p,i+11)}<button class="btn secondary full" style="margin:8px 0 12px" onclick="event.stopPropagation();sellSquadPlayer(${i+11})">Продать за ${fmt(getPlayerSellPrice(p))}₽</button></div>`).join("");
+ const bench=document.getElementById("benchPlayers");if(bench)bench.innerHTML=state.players.slice(11,21).map((p,i)=>`<div onclick="selectSquadPlayer(${i+11})">${renderPlayerCard(p,i+11)}<button class="btn secondary full" style="margin:8px 0 12px" onclick="event.stopPropagation();sellSquadPlayer(${i+11})">Продать за ${fmt(getPlayerSellPrice(p))}₽</button></div>`).join("");
  try{renderSquadPitch();}catch(e){console.error("ОШИБКА СОСТАВА:",e);}
 try{renderStartingEleven();}catch(e){console.error("ОШИБКА ТАКТИКИ:",e);}
 try{renderStadium();}catch(e){console.error("ОШИБКА СТАДИОНА:",e);}
