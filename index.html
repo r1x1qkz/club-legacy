@@ -1017,7 +1017,7 @@ html{scroll-behavior:smooth}
 #page-transfers .transfer-playerlist .playerstats{display:flex;flex-direction:column;gap:2px;margin-top:3px;font-size:8px;line-height:1.1}
 #page-transfers .transfer-playerlist .btn{padding:6px 4px;font-size:9px;line-height:1.1;margin-top:3px!important;white-space:normal}
 .transfer-scroll-hint{color:var(--muted);font-size:11px;margin:-3px 0 10px}
-</style>
+\n/* ===== QUICK SQUAD SWAP PICKER ===== */\n.squad-swap-modal{width:min(480px,100%);max-height:min(82vh,720px);display:flex;flex-direction:column;padding:18px}\n.squad-swap-modal .panelhead{gap:10px;align-items:flex-start}\n.squad-swap-modal .panelhead h2{font-size:17px;line-height:1.3;margin-top:4px}\n.squad-swap-modal .panelhead>.btn{flex:0 0 38px;width:38px;height:38px;padding:0}\n.squad-swap-list{overflow-y:auto;min-height:0;display:grid;gap:8px;padding:2px 3px 4px}\n.squad-swap-option{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:10px;border-radius:12px;background:linear-gradient(135deg,#1d3046,#151f31);border:1px solid #35445a}\n.squad-swap-option:active{transform:scale(.985)}\n.squad-swap-avatar{width:43px;height:43px;flex:0 0 43px;border:2px solid;border-radius:12px;display:grid;place-items:center;font-weight:1000;background:#080e18}\n.squad-swap-info{min-width:0;flex:1;display:grid;gap:4px}\n.squad-swap-info b{font-size:13px;overflow-wrap:anywhere}\n.squad-swap-info small{font-size:10px;color:var(--muted)}\n.squad-swap-arrow{font-size:20px;color:var(--green)}\n</style>
 </head>
 <body>
 <div class="app">
@@ -1759,7 +1759,7 @@ console.log("РАЗМЕР СОХРАНЕНИЯ:",JSON.stringify(state).length);
  const formation=document.getElementById("formationSelect");if(formation)formation.value=state.formation;
  const style=document.getElementById("styleSelect");if(style)style.value=state.playStyle;
  const tempo=document.getElementById("tempoSelect");if(tempo)tempo.value=state.tempo;
- const players=document.getElementById("players");if(players)players.innerHTML=state.players.slice(0,11).map((p,i)=>`<div onclick="selectSquadPlayer(${i})">${renderPlayerCard(p,i)}</div>`).join("");
+ const players=document.getElementById("players");if(players)players.innerHTML=state.players.slice(0,11).map((p,i)=>`<div onclick="openSquadSwapModal(${i})" role="button" tabindex="0" style="cursor:pointer" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openSquadSwapModal(${i})}">${renderPlayerCard(p,i)}</div>`).join("");
   try{renderSquadCollection();}catch(e){console.error("ОШИБКА КОЛЛЕКЦИИ СОСТАВА:",e);const list=document.getElementById("benchPlayers");if(list)list.innerHTML="<div class=\"empty\">Не удалось загрузить список футболистов</div>";}
  try{renderSquadPitch();}catch(e){console.error("ОШИБКА СОСТАВА:",e);}
 try{renderStartingEleven();}catch(e){console.error("ОШИБКА ТАКТИКИ:",e);}
@@ -1772,53 +1772,38 @@ try{renderFinance();}catch(e){console.error("ОШИБКА ФИНАНСОВ:",e);
  const packResults=document.getElementById("packResults");if(packResults&&Array.isArray(state.lastPack)&&state.lastPack.length){packResults.innerHTML=state.lastPack.map(p=>{const r=rarityInfo(p[3]);return `<div class="player player-collectible ${r.className}"><div class="tag" style="color:${r.color}">${r.name}</div><h2 style="margin:9px 0">${p[0]}</h2><div class="playerpos">${p[1]} · ${p[2]} лет</div><div class="rating" style="display:inline-block;margin-top:10px;color:${r.color}">${p[3]} OVR</div></div>`;}).join("");}
 }
 
-let selectedSquadPlayer = null;
-
-
-function selectSquadPlayer(index){
- if(selectedSquadPlayer===null){
-  selectedSquadPlayer=index;
-  toast(index<11
-   ?"Выбран игрок основы. Выбери замену."
-   :"Выбран запасной. Выбери игрока основы.");
-  return;
- }
-
- if(selectedSquadPlayer===index){
-  selectedSquadPlayer=null;
-  toast("Выбор отменён");
-  return;
- }
-
- if((selectedSquadPlayer<11)===(index<11)){
-  selectedSquadPlayer=index;
-  toast("Выбери игрока из другой группы");
-  return;
- }
-
- const groups={
-  GK:"GK",
-  LB:"DEF",CB:"DEF",RB:"DEF",
-  CDM:"MID",CM:"MID",CAM:"MID",
-  LW:"ATT",ST:"ATT",RW:"ATT"
- };
-
- const first=state.players[selectedSquadPlayer];
- const second=state.players[index];
-
- if(groups[first[1]]!==groups[second[1]]){
-  toast("Нельзя менять игроков разных линий!");
-  selectedSquadPlayer=null;
-  return;
- }
-
- const temp=state.players[selectedSquadPlayer];
- state.players[selectedSquadPlayer]=state.players[index];
- state.players[index]=temp;
-
- selectedSquadPlayer=null;
+const squadPositionGroups={GK:"ВРТ",LB:"ЗАЩ",CB:"ЗАЩ",RB:"ЗАЩ",CDM:"ПЗ",CM:"ПЗ",CAM:"ПЗ",LW:"НАП",ST:"НАП",RW:"НАП"};
+function squadLine(position){return squadPositionGroups[position]||"ДРУГАЯ";}
+function closeSquadSwapModal(){
+ const modal=document.getElementById("squadSwapModal");
+ if(modal)modal.remove();
+}
+function openSquadSwapModal(index){
+ const player=state.players[index];
+ if(!player||index>=11)return;
+ const line=squadLine(player[1]);
+ const candidates=state.players.map((p,i)=>({p,i})).filter(x=>x.i>=11&&squadLine(x.p[1])===line);
+ const old=document.getElementById("squadSwapModal");if(old)old.remove();
+ const overlay=document.createElement("div");
+ overlay.id="squadSwapModal";overlay.className="overlay show";
+ overlay.style.zIndex="30";
+ overlay.addEventListener("click",e=>{if(e.target===overlay)closeSquadSwapModal();});
+ const cards=candidates.map(({p,i})=>{
+  const rarity=rarityInfo(p[3]);
+  return '<button type="button" class="squad-swap-option" onclick="chooseSquadReplacement('+index+','+i+')"><span class="squad-swap-avatar" style="border-color:'+rarity.color+';color:'+rarity.color+'">'+p[3]+'</span><span class="squad-swap-info"><b>'+String(p[0]||"Футболист")+'</b><small>'+String(p[1]||"—")+' · '+String(p[2]||"—")+' лет · '+rarity.name+'</small></span><span class="squad-swap-arrow">↔</span></button>';
+ }).join("");
+ overlay.innerHTML='<div class="modal squad-swap-modal"><div class="panelhead"><div><div class="tag">ЗАМЕНА ИГРОКА</div><h2>Кого поставить вместо '+String(player[0]||"игрока")+'?</h2></div><button type="button" class="btn secondary" onclick="closeSquadSwapModal()" aria-label="Закрыть">✕</button></div><p>Позиция: <b>'+line+'</b>. Показываем только подходящих игроков из резерва.</p><div class="squad-swap-list">'+(cards||'<div class="empty">В резерве нет игроков этой позиции.</div>')+'</div><button type="button" class="btn secondary full" style="margin-top:12px" onclick="closeSquadSwapModal()">Отмена</button></div>';
+ document.body.appendChild(overlay);
+}
+function chooseSquadReplacement(startIndex,reserveIndex){
+ const first=state.players[startIndex],second=state.players[reserveIndex];
+ if(!first||!second||startIndex>=11||reserveIndex<11)return;
+ if(squadLine(first[1])!==squadLine(second[1])){toast("Можно выбрать только игрока той же позиции");return;}
+ state.players[startIndex]=second;
+ state.players[reserveIndex]=first;
+ closeSquadSwapModal();
  persist();
- toast("Замена выполнена!");
+ toast("Замена выполнена: "+second[0]+" выходит на поле!");
 }
 
 function go(page){
