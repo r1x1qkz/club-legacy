@@ -1410,7 +1410,11 @@ function render(){
  const tempo=document.getElementById("tempoSelect");if(tempo)tempo.value=state.tempo;
  const players=document.getElementById("players");if(players)players.innerHTML=state.players.slice(0,11).map((p,i)=>`<div onclick="selectSquadPlayer(${i})">${renderPlayerCard(p,i)}</div>`).join("");
  const bench=document.getElementById("benchPlayers");if(bench)bench.innerHTML=state.players.slice(11).map((p,i)=>`<div onclick="selectSquadPlayer(${i+11})">${renderPlayerCard(p,i+11)}<button class="btn secondary full" style="margin:8px 0 12px" onclick="event.stopPropagation();sellSquadPlayer(${i+11})">Продать за ${fmt(getPlayerSellPrice(p))}₽</button></div>`).join("");
- renderSquadPitch();renderStartingEleven();renderStadium();renderLeaguePage();renderFinance();
+ try{renderSquadPitch();}catch(e){console.error("ОШИБКА СОСТАВА:",e);}
+try{renderStartingEleven();}catch(e){console.error("ОШИБКА ТАКТИКИ:",e);}
+try{renderStadium();}catch(e){console.error("ОШИБКА СТАДИОНА:",e);}
+try{renderLeaguePage();}catch(e){console.error("ОШИБКА ЛИГИ:",e);}
+try{renderFinance();}catch(e){console.error("ОШИБКА ФИНАНСОВ:",e);}
  const market=document.getElementById("transferPlayers");if(market)market.innerHTML=state.transferMarket.map((p,i)=>renderPlayerCard(p,i,true)).join("")||'<div class="empty">Рынок обновляется. Сыграй ещё несколько матчей.</div>';
  const marketMeta=document.querySelector("#page-transfers .panelhead .pill");if(marketMeta)marketMeta.textContent="Предложений: "+state.transferMarket.length;
  const packRates=document.getElementById("dropRates");if(packRates&&!packRates.dataset.ready)renderDropRates();
