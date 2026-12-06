@@ -1017,7 +1017,45 @@ html{scroll-behavior:smooth}
 #page-transfers .transfer-playerlist .playerstats{display:flex;flex-direction:column;gap:2px;margin-top:3px;font-size:8px;line-height:1.1}
 #page-transfers .transfer-playerlist .btn{padding:6px 4px;font-size:9px;line-height:1.1;margin-top:3px!important;white-space:normal}
 .transfer-scroll-hint{color:var(--muted);font-size:11px;margin:-3px 0 10px}
-\n/* ===== QUICK SQUAD SWAP PICKER ===== */\n.squad-swap-modal{width:min(480px,100%);max-height:min(82vh,720px);display:flex;flex-direction:column;padding:18px}\n.squad-swap-modal .panelhead{gap:10px;align-items:flex-start}\n.squad-swap-modal .panelhead h2{font-size:17px;line-height:1.3;margin-top:4px}\n.squad-swap-modal .panelhead>.btn{flex:0 0 38px;width:38px;height:38px;padding:0}\n.squad-swap-list{overflow-y:auto;min-height:0;display:grid;gap:8px;padding:2px 3px 4px}\n.squad-swap-option{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:10px;border-radius:12px;background:linear-gradient(135deg,#1d3046,#151f31);border:1px solid #35445a}\n.squad-swap-option:active{transform:scale(.985)}\n.squad-swap-avatar{width:43px;height:43px;flex:0 0 43px;border:2px solid;border-radius:12px;display:grid;place-items:center;font-weight:1000;background:#080e18}\n.squad-swap-info{min-width:0;flex:1;display:grid;gap:4px}\n.squad-swap-info b{font-size:13px;overflow-wrap:anywhere}\n.squad-swap-info small{font-size:10px;color:var(--muted)}\n.squad-swap-arrow{font-size:20px;color:var(--green)}\n</style>
+\n/* ===== QUICK SQUAD SWAP PICKER ===== */\n.squad-swap-modal{width:min(480px,100%);max-height:min(82vh,720px);display:flex;flex-direction:column;padding:18px}\n.squad-swap-modal .panelhead{gap:10px;align-items:flex-start}\n.squad-swap-modal .panelhead h2{font-size:17px;line-height:1.3;margin-top:4px}\n.squad-swap-modal .panelhead>.btn{flex:0 0 38px;width:38px;height:38px;padding:0}\n.squad-swap-list{overflow-y:auto;min-height:0;display:grid;gap:8px;padding:2px 3px 4px}\n.squad-swap-option{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:10px;border-radius:12px;background:linear-gradient(135deg,#1d3046,#151f31);border:1px solid #35445a}\n.squad-swap-option:active{transform:scale(.985)}\n.squad-swap-avatar{width:43px;height:43px;flex:0 0 43px;border:2px solid;border-radius:12px;display:grid;place-items:center;font-weight:1000;background:#080e18}\n.squad-swap-info{min-width:0;flex:1;display:grid;gap:4px}\n.squad-swap-info b{font-size:13px;overflow-wrap:anywhere}\n.squad-swap-info small{font-size:10px;color:var(--muted)}\n.squad-swap-arrow{font-size:20px;color:var(--green)}\n
+/* ===== PREMIUM SWAP WINDOW + LIGHTER SQUAD RENDERING ===== */
+#squadSwapModal{padding:12px;background:rgba(4,7,12,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#squadSwapModal .squad-swap-modal{width:min(440px,100%);max-height:min(78dvh,650px);padding:17px;gap:12px;overflow:hidden;border:1px solid rgba(57,217,154,.38);border-radius:22px;background:radial-gradient(ellipse at 100% 0%,rgba(128,97,201,.18),transparent 42%),linear-gradient(155deg,#171923 0%,#10131c 58%,#0b0e15 100%);box-shadow:0 22px 65px #000b,0 0 28px rgba(57,217,154,.09);contain:layout paint}
+.swap-modal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.swap-modal-title{font-size:22px;font-weight:950;letter-spacing:-.5px;margin-top:3px;color:#f5f4fa}
+.swap-modal-sub{font-size:11px;color:#a9a4b7;margin-top:4px}
+.swap-close{width:34px;height:34px;flex:0 0 34px;border-radius:11px;border:1px solid #474052;background:#211e2a;color:#eee;font-size:17px}
+.swap-current{padding:12px;border-radius:15px;border:1px solid #383346;background:linear-gradient(110deg,rgba(57,217,154,.09),rgba(128,97,201,.11)),#151722}
+.swap-current-label{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#8f899e;margin-bottom:9px}
+.swap-current-row{display:flex;align-items:center;gap:10px}
+.swap-current-rating{width:45px;height:45px;display:grid;place-items:center;flex:0 0 45px;border-radius:13px;border:1px solid var(--swap-color);color:var(--swap-color);font-size:20px;font-weight:1000;background:#090d14;box-shadow:inset 0 0 16px color-mix(in srgb,var(--swap-color) 18%,transparent)}
+.swap-current-info{min-width:0;flex:1;display:grid;gap:4px}
+.swap-current-info b{font-size:13px;color:#fff;overflow-wrap:anywhere}
+.swap-current-info small{font-size:10px;color:#a9a4b7}
+.swap-current-rarity{font-size:9px;font-weight:950;letter-spacing:.7px}
+.swap-list-head{display:flex;align-items:center;justify-content:space-between;margin-top:1px}
+.swap-list-head b{font-size:13px;color:#f3f0f8}
+.swap-list-head span{font-size:10px;color:#a9a4b7}
+.squad-swap-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;display:grid;gap:7px;padding:2px 3px 4px;scrollbar-width:thin;scrollbar-color:#514765 transparent}
+.squad-swap-option{width:100%;min-height:62px;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:13px;background:linear-gradient(110deg,#1b202b,#171622);border:1px solid #383346;color:#f5f2fa}
+.squad-swap-option:active{border-color:#39d99a;background:#202b2a}
+.squad-swap-avatar{width:42px;height:42px;flex:0 0 42px;border:1.5px solid var(--swap-color);border-radius:12px;display:grid;place-items:center;font-weight:1000;font-size:16px;color:var(--swap-color);background:#090d14}
+.squad-swap-info{min-width:0;flex:1;display:grid;gap:3px}
+.squad-swap-info b{font-size:12px;overflow-wrap:anywhere}
+.squad-swap-info small{font-size:9px;color:#aaa5b7}
+.squad-swap-info em{font-size:8px;font-style:normal;font-weight:950;letter-spacing:.8px}
+.squad-swap-rating{font-size:15px;font-weight:1000;color:#fff;padding-left:8px}
+.swap-cancel{width:100%;padding:11px;border-radius:12px;background:#211e2a;border:1px solid #40394b;color:#d9d4e2;font-weight:850;font-size:12px}
+.swap-empty{padding:24px 12px;text-align:center;color:#aaa5b7;font-size:12px;border:1px dashed #494154;border-radius:13px}
+/* Keep rarity identity, but stop dozens of continuously animated shadows on long player lists. */
+#page-squad .player-common,#page-squad .player-uncommon,#page-squad .player-rare,#page-squad .player-epic,#page-squad .player-legendary,#page-squad .player-elite,#page-squad .player-icon,
+#page-transfers .player-common,#page-transfers .player-uncommon,#page-transfers .player-rare,#page-transfers .player-epic,#page-transfers .player-legendary,#page-transfers .player-elite,#page-transfers .player-icon{animation:none!important}
+#page-squad .player-collectible:after,#page-transfers .player-collectible:after{animation:none!important;display:none}
+#page-squad .player:hover{transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.2)}
+.bigcrest{animation:none!important;box-shadow:0 0 12px rgba(57,217,154,.12)}
+@media(max-width:440px){#squadSwapModal{padding:10px}#squadSwapModal .squad-swap-modal{padding:14px;max-height:80dvh}.swap-modal-title{font-size:20px}}
+@media(prefers-reduced-motion:reduce){#squadSwapModal *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1788,11 +1826,12 @@ function openSquadSwapModal(index){
  overlay.id="squadSwapModal";overlay.className="overlay show";
  overlay.style.zIndex="30";
  overlay.addEventListener("click",e=>{if(e.target===overlay)closeSquadSwapModal();});
+ const currentRarity=rarityInfo(player[3]);
  const cards=candidates.map(({p,i})=>{
   const rarity=rarityInfo(p[3]);
-  return '<button type="button" class="squad-swap-option" onclick="chooseSquadReplacement('+index+','+i+')"><span class="squad-swap-avatar" style="border-color:'+rarity.color+';color:'+rarity.color+'">'+p[3]+'</span><span class="squad-swap-info"><b>'+String(p[0]||"Футболист")+'</b><small>'+String(p[1]||"—")+' · '+String(p[2]||"—")+' лет · '+rarity.name+'</small></span><span class="squad-swap-arrow">↔</span></button>';
+  return '<button type="button" class="squad-swap-option" onclick="chooseSquadReplacement('+index+','+i+')"><span class="squad-swap-avatar" style="--swap-color:'+rarity.color+';--swap-rgb:'+rarity.color+'">'+p[3]+'</span><span class="squad-swap-info"><b>'+String(p[0]||"Футболист")+'</b><small>'+String(p[1]||"—")+' · '+String(p[2]||"—")+' лет</small><em style="color:'+rarity.color+'">'+rarity.name+'</em></span><span class="squad-swap-rating">'+p[3]+'</span></button>';
  }).join("");
- overlay.innerHTML='<div class="modal squad-swap-modal"><div class="panelhead"><div><div class="tag">ЗАМЕНА ИГРОКА</div><h2>Кого поставить вместо '+String(player[0]||"игрока")+'?</h2></div><button type="button" class="btn secondary" onclick="closeSquadSwapModal()" aria-label="Закрыть">✕</button></div><p>Позиция: <b>'+line+'</b>. Показываем только подходящих игроков из резерва.</p><div class="squad-swap-list">'+(cards||'<div class="empty">В резерве нет игроков этой позиции.</div>')+'</div><button type="button" class="btn secondary full" style="margin-top:12px" onclick="closeSquadSwapModal()">Отмена</button></div>';
+ overlay.innerHTML='<div class="modal squad-swap-modal"><div class="swap-modal-top"><div><div class="tag">CLUB LEGACY · SQUAD</div><div class="swap-modal-title">Замена игрока</div><div class="swap-modal-sub">Выбери футболиста на позицию '+line+'</div></div><button type="button" class="swap-close" onclick="closeSquadSwapModal()" aria-label="Закрыть">✕</button></div><div class="swap-current"><div class="swap-current-label">СЕЙЧАС В ОСНОВЕ</div><div class="swap-current-row"><div class="swap-current-rating" style="--swap-color:'+currentRarity.color+'">'+player[3]+'</div><div class="swap-current-info"><b>'+String(player[0]||"Футболист")+'</b><small>'+String(player[1]||"—")+' · '+String(player[2]||"—")+' лет</small></div><span class="swap-current-rarity" style="color:'+currentRarity.color+'">'+currentRarity.name+'</span></div></div><div class="swap-list-head"><b>Игроки на замену</b><span>'+candidates.length+' доступно</span></div><div class="squad-swap-list">'+(cards||'<div class="swap-empty">В резерве пока нет игроков этой позиции</div>')+'</div><button type="button" class="swap-cancel" onclick="closeSquadSwapModal()">Отмена</button></div>';
  document.body.appendChild(overlay);
 }
 function chooseSquadReplacement(startIndex,reserveIndex){
