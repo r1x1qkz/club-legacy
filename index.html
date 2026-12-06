@@ -919,13 +919,15 @@ select{font:inherit}
 </div>
 
 <div class="panelhead" style="margin-top:24px">
+<div class="panelhead" style="margin-top:24px">
   <div>
-    <div class="tag">BENCH</div>
-    <h2>Запасные</h2>
+    <div class="tag">PLAYER COLLECTION</div>
+    <h2>Футболисты клуба</h2>
   </div>
   <span class="pill" id="benchCount">0 игроков</span>
 </div>
-
+<p class="muted small" style="margin:8px 0 12px">Выбери редкость, чтобы быстро найти нужных футболистов</p>
+<div id="rarityFilters" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin"></div>
 <div class="playerlist" id="benchPlayers"></div>
   </div>
 </section>
@@ -1387,6 +1389,24 @@ function renewPlayerContract(index){
 
 
 function rarityInfo(power){const r=rarityOf(Number(power));return {name:r,color:rarityColors[r],className:r==="ICON"?"player-icon":r==="ELITE"?"player-elite":r==="LEGENDARY"?"player-legendary":""};}
+
+let selectedRarityFilter="ALL";
+const squadRarities=["COMMON","UNCOMMON","RARE","EPIC","LEGENDARY","ELITE","ICON"];
+function setSquadRarity(rarity){ selectedRarityFilter=rarity; renderSquadCollection(); }
+function renderSquadCollection(){
+ const list=document.getElementById("benchPlayers"), filters=document.getElementById("rarityFilters"), count=document.getElementById("benchCount");
+ if(!list||!filters)return;
+ const counts={ALL:state.players.length};
+ squadRarities.forEach(r=>counts[r]=state.players.filter(p=>rarityOf(Number(p[3]))===r).length);
+ const options=[{key:"ALL",label:"ВСЕ",color:"#78e1a4"},...squadRarities.map(r=>({key:r,label:r,color:rarityColors[r]}))];
+ filters.innerHTML=options.map(o=>{
+  const active=selectedRarityFilter===o.key;
+  return "<button type=\"button\" onclick=\"setSquadRarity(\'"+o.key+"\')\" style=\"flex:0 0 auto;border:1px solid "+o.color+";border-radius:999px;padding:9px 13px;background:"+(active?o.color+"22":"#102b27")+";color:"+o.color+";font-size:11px;font-weight:900;white-space:nowrap;opacity:"+(active?1:.72)+"\">"+o.label+" · "+counts[o.key]+"</button>";
+ }).join("");
+ const visible=state.players.map((p,i)=>({p:p,i:i})).filter(x=>selectedRarityFilter==="ALL"||rarityOf(Number(x.p[3]))===selectedRarityFilter);
+ if(count)count.textContent=visible.length+" из "+state.players.length;
+ list.innerHTML=visible.map(x=>"<div onclick=\"selectSquadPlayer("+x.i+")\">"+renderPlayerCard(x.p,x.i)+(x.i>=11?"<button class=\"btn secondary full\" style=\"margin:8px 0 12px\" onclick=\"event.stopPropagation();sellSquadPlayer("+x.i+")\">Продать за "+fmt(getPlayerSellPrice(x.p))+"₽</button>":"")+"</div>").join("") || "<div class=\"empty\">В этой категории пока нет футболистов</div>";
+}
 function renderPlayerCard(p,i,market=false){
  const r=rarityInfo(p[3]),salary=2200+Number(p[3])*65,contract=Number(p[5]??36);
  return `<div class="player ${r.className}" style="border:1px solid ${r.color}">
@@ -1413,7 +1433,7 @@ console.log("РАЗМЕР СОХРАНЕНИЯ:",JSON.stringify(state).length);
  const style=document.getElementById("styleSelect");if(style)style.value=state.playStyle;
  const tempo=document.getElementById("tempoSelect");if(tempo)tempo.value=state.tempo;
  const players=document.getElementById("players");if(players)players.innerHTML=state.players.slice(0,11).map((p,i)=>`<div onclick="selectSquadPlayer(${i})">${renderPlayerCard(p,i)}</div>`).join("");
- const bench=document.getElementById("benchPlayers");if(bench)bench.innerHTML=state.players.slice(11,21).map((p,i)=>`<div onclick="selectSquadPlayer(${i+11})">${renderPlayerCard(p,i+11)}<button class="btn secondary full" style="margin:8px 0 12px" onclick="event.stopPropagation();sellSquadPlayer(${i+11})">Продать за ${fmt(getPlayerSellPrice(p))}₽</button></div>`).join("");
+  renderSquadCollection();
  try{renderSquadPitch();}catch(e){console.error("ОШИБКА СОСТАВА:",e);}
 try{renderStartingEleven();}catch(e){console.error("ОШИБКА ТАКТИКИ:",e);}
 try{renderStadium();}catch(e){console.error("ОШИБКА СТАДИОНА:",e);}
