@@ -503,7 +503,8 @@ select{font:inherit}
 @keyframes eliteGlow{0%,100%{box-shadow:0 0 8px rgba(216,93,120,.2),inset 0 0 15px rgba(216,93,120,.05)}50%{box-shadow:0 0 28px rgba(216,93,120,.6),inset 0 0 24px rgba(216,93,120,.16)}}
 @keyframes iconPulse{0%,100%{box-shadow:0 0 10px rgba(209,139,84,.35),0 0 22px rgba(209,139,84,.15),inset 0 0 18px rgba(255,204,130,.08)}50%{box-shadow:0 0 24px rgba(209,139,84,.8),0 0 55px rgba(209,139,84,.38),inset 0 0 30px rgba(255,204,130,.2)}}
 
-/* ===== CLUB LEGACY ICON REVEAL ===== */
+
+/* ===== CLUB LEGACY ICON REVEAL V2 ===== */
 
 #iconReveal {
   position: fixed;
@@ -512,98 +513,217 @@ select{font:inherit}
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at center, #49321b 0%, #100d0b 55%, #030303 100%);
-  opacity: 0;
-  animation: iconScreenIn .7s ease forwards;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, #60421d 0%, #211609 35%, #080604 75%, #000 100%);
+  opacity: 0;
+  animation: iconScreenIn .8s ease forwards,
+             iconShake .55s ease 1.1s;
+}
+
+#iconReveal::before {
+  content: "";
+  position: absolute;
+  width: 140vmax;
+  height: 140vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 8deg,
+    rgba(255,208,126,.19) 9deg 10deg,
+    transparent 11deg 20deg
+  );
+  animation: iconRotate 16s linear infinite;
+}
+
+#iconReveal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 5%, rgba(0,0,0,.2) 45%, #000 100%),
+    radial-gradient(circle, rgba(255,215,140,.22) 1px, transparent 2px);
+  background-size: auto, 32px 32px;
+  animation: iconFlash 2s ease-out .5s both;
+  pointer-events: none;
 }
 
 #iconReveal .icon-rays {
   position: absolute;
-  width: 150vmax;
-  height: 150vmax;
-  background: repeating-conic-gradient(
-    from 0deg,
-    transparent 0deg 9deg,
-    rgba(229,190,112,.13) 10deg 11deg,
-    transparent 12deg 20deg
-  );
-  animation: iconRotate 18s linear infinite;
+  width: 75vmin;
+  height: 75vmin;
+  border: 2px solid rgba(255,209,126,.65);
+  border-radius: 50%;
+  box-shadow:
+    0 0 25px #e6ad55,
+    0 0 65px #bd782b,
+    inset 0 0 45px #e6ad5555;
+  animation: iconPortal 2s cubic-bezier(.16,1,.3,1) both,
+             iconRotate 24s linear 2s infinite;
 }
 
 #iconReveal .icon-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   text-align: center;
-  animation: iconCardIn 1s cubic-bezier(.16,1,.3,1) .4s both;
+  width: 100%;
+  animation: iconCardIn 1.2s cubic-bezier(.16,1,.3,1) .8s both;
 }
 
 #iconReveal .icon-title {
-  color: #f3d69a;
-  font-size: clamp(35px, 10vw, 65px);
+  color: #ffe4a8;
+  font-size: clamp(42px, 11vw, 72px);
   font-weight: 1000;
   letter-spacing: 12px;
-  text-shadow: 0 0 15px #e6ad55, 0 0 45px #c77b25;
-  animation: iconPulse 1.5s ease-in-out infinite alternate;
+  text-shadow:
+    0 0 10px #fff0c2,
+    0 0 25px #ffbd52,
+    0 0 55px #e28a25;
+  animation: iconPulse 1.2s ease-in-out infinite alternate;
 }
 
 #iconReveal .icon-player {
+  position: relative;
   margin: 25px auto;
-  padding: 28px 22px;
+  padding: 30px 22px;
   width: min(78vw, 310px);
-  border: 2px solid #e8c27d;
+  border: 2px solid #f4d18c;
   border-radius: 22px;
-  background: linear-gradient(145deg, #332515, #100e0b);
-  box-shadow: 0 0 30px #bd853b, inset 0 0 35px #8e632b44;
+  background:
+    linear-gradient(145deg, #59401f 0%, #21180d 45%, #090806 100%);
+  box-shadow:
+    0 0 20px #ffcf78,
+    0 0 55px #c88b3b,
+    0 0 100px #9c5e22,
+    inset 0 0 35px #e6ad5544;
   color: #fff1d2;
+  overflow: hidden;
+  animation: iconCardGlow 2s ease-in-out infinite alternate;
+}
+
+#iconReveal .icon-player::before {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: -60%;
+  width: 50%;
+  height: 300%;
+  transform: rotate(30deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,240,200,.4),
+    transparent
+  );
+  animation: iconShine 3s ease-in-out 1.5s infinite;
+  pointer-events: none;
 }
 
 #iconReveal .icon-player h2 {
+  position: relative;
   font-size: 30px;
   margin: 15px 0;
+  text-shadow: 0 0 15px #e6ad55;
 }
 
 #iconReveal .icon-rating {
-  font-size: 48px;
+  font-size: 55px;
   font-weight: 1000;
-  color: #f4d18c;
+  color: #ffe0a0;
+  text-shadow: 0 0 20px #ffbd52;
 }
 
 #iconReveal .icon-subtitle {
-  color: #e8c27d;
-  letter-spacing: 5px;
-  font-weight: 900;
+  color: #ffe0a0;
+  letter-spacing: 4px;
+  font-weight: 1000;
   margin-top: 20px;
+  text-shadow: 0 0 15px #e6ad55;
 }
 
 #iconReveal .icon-close {
   margin-top: 25px;
-  padding: 14px 35px;
-  border: 1px solid #e8c27d;
+  padding: 15px 38px;
+  border: 1px solid #ffe0a0;
   border-radius: 12px;
-  background: linear-gradient(135deg,#d9a85d,#8c5a27);
+  background: linear-gradient(135deg,#ffe0a0,#c28a3c,#8c5a27);
   color: #160e06;
-  font-weight: 900;
+  font-weight: 1000;
   font-size: 15px;
+  box-shadow: 0 0 25px #dca34e88;
+  transition: transform .2s, box-shadow .2s;
+}
+
+#iconReveal .icon-close:active {
+  transform: scale(.94);
+  box-shadow: 0 0 40px #ffdc91;
 }
 
 @keyframes iconScreenIn {
-  to { opacity: 1; }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 @keyframes iconRotate {
   to { transform: rotate(360deg); }
 }
 
+@keyframes iconPortal {
+  0% { transform: scale(.05) rotate(-90deg); opacity: 0; }
+  70% { transform: scale(1.15) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
 @keyframes iconCardIn {
-  from { transform: scale(.2) rotateY(90deg); opacity: 0; }
-  to { transform: scale(1) rotateY(0); opacity: 1; }
+  0% {
+    transform: scale(.15) rotateY(180deg);
+    opacity: 0;
+    filter: brightness(4);
+  }
+  60% {
+    transform: scale(1.08) rotateY(-10deg);
+    opacity: 1;
+    filter: brightness(1.8);
+  }
+  100% {
+    transform: scale(1) rotateY(0);
+    opacity: 1;
+    filter: brightness(1);
+  }
 }
 
 @keyframes iconPulse {
-  from { text-shadow: 0 0 12px #e6ad55; }
-  to { text-shadow: 0 0 30px #ffdc91, 0 0 65px #c77b25; }
+  from { transform: scale(1); }
+  to {
+    transform: scale(1.07);
+    text-shadow: 0 0 25px #fff0c2, 0 0 70px #ffbd52;
+  }
 }
+
+@keyframes iconCardGlow {
+  from { box-shadow: 0 0 20px #ffcf78, 0 0 50px #c88b3b; }
+  to { box-shadow: 0 0 35px #ffe0a0, 0 0 85px #e6ad55; }
+}
+
+@keyframes iconShine {
+  0%, 30% { left: -60%; }
+  65%, 100% { left: 140%; }
+}
+
+@keyframes iconFlash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  35% { opacity: .15; }
+  100% { opacity: 0; }
+}
+
+@keyframes iconShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
 
 </style>
 </head>
