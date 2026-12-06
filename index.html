@@ -1392,26 +1392,35 @@ function rarityInfo(power){const r=rarityOf(Number(power));return {name:r,color:
 let selectedRarityFilter="ALL";
 let squadVisibleCount=8;
 const squadRarities=["COMMON","UNCOMMON","RARE","EPIC","LEGENDARY","ELITE","ICON"];
-function setSquadRarity(rarity){ selectedRarityFilter=rarity; squadVisibleCount=8; renderSquadCollection(); }
-function showMoreSquadPlayers(){ squadVisibleCount+=8; renderSquadCollection(); }
+function setSquadRarity(rarity){selectedRarityFilter=rarity;squadVisibleCount=8;renderSquadCollection();}
+function showMoreSquadPlayers(){squadVisibleCount+=8;renderSquadCollection();}
 function renderSquadCollection(){
- const list=document.getElementById("benchPlayers"), filters=document.getElementById("rarityFilters"), count=document.getElementById("benchCount");
+ const list=document.getElementById("benchPlayers");
+ const filters=document.getElementById("rarityFilters");
+ const count=document.getElementById("benchCount");
  if(!list||!filters||!Array.isArray(state.players))return;
- const reserve=state.players.map((p,i)=>({p:p,i:i})).filter(x=>x.i>=11);
+ const reserve=[];
+ for(let i=11;i<state.players.length;i++){
+  const p=state.players[i];
+  if(Array.isArray(p))reserve.push({p:p,i:i});
+ }
  const counts={ALL:reserve.length};
- squadRarities.forEach(r=>counts[r]=reserve.filter(x=>rarityOf(Number(x.p[3]))===r).length);
- const options=[{key:"ALL",label:"ВСЕ",color:"#78e1a4"},...squadRarities.map(r=>({key:r,label:r,color:rarityColors[r]}))];
+ for(const rarity of squadRarities)counts[rarity]=reserve.filter(x=>rarityOf(Number(x.p[3]))===rarity).length;
+ const options=[{key:"ALL",label:"ВСЕ",color:"#78e1a4"}].concat(squadRarities.map(r=>({key:r,label:r,color:rarityColors[r]})));
  filters.innerHTML=options.map(o=>{
   const active=selectedRarityFilter===o.key;
-  return "<button type=\"button\" onclick=\"setSquadRarity('"+o.key+"')\" style=\"flex:0 0 auto;border:1px solid "+o.color+";border-radius:999px;padding:9px 13px;background:"+(active?o.color+"22":"#102b27")+";color:"+o.color+";font-size:11px;font-weight:900;white-space:nowrap;opacity:"+(active?1:.72)+"\">"+o.label+" · "+counts[o.key]+"</button>";
+  return '<button type="button" onclick="setSquadRarity(\''+o.key+'\')" style="flex:0 0 auto;border:1px solid '+o.color+';border-radius:999px;padding:9px 13px;background:'+(active?o.color+'22':'#102b27')+';color:'+o.color+';font-size:11px;font-weight:900;white-space:nowrap">'+o.label+' · '+counts[o.key]+'</button>';
  }).join("");
  const visible=reserve.filter(x=>selectedRarityFilter==="ALL"||rarityOf(Number(x.p[3]))===selectedRarityFilter);
  if(count)count.textContent=visible.length+" в резерве · "+state.players.length+"/45";
- const page=visible.slice(0,squadVisibleCount);
- list.innerHTML=page.map(x=>"<div onclick=\"selectSquadPlayer("+x.i+")\">"+renderPlayerCard(x.p,x.i)+"<button class=\"btn secondary full\" style=\"margin:8px 0 12px\" onclick=\"event.stopPropagation();sellSquadPlayer("+x.i+")\">Продать за "+fmt(getPlayerSellPrice(x.p))+"₽</button></div>").join("") || "<div class=\"empty\">В этой категории пока нет футболистов</div>";
- if(visible.length>squadVisibleCount){
-  list.innerHTML+="<button class=\"btn secondary full\" style=\"margin-top:12px\" onclick=\"showMoreSquadPlayers()\">Показать ещё · "+(visible.length-squadVisibleCount)+"</button>";
+ list.innerHTML="";
+ const fragment=[];
+ for(const x of visible.slice(0,squadVisibleCount)){
+  const p=x.p, rarity=rarityOf(Number(p[3])), color=rarityColors[rarity]||"#8296A8";
+  fragment.push('<div class="player" style="border:1px solid '+color+'"><div class="playerhead"><div><div class="playername">'+String(p[0]||"Футболист")+'</div><div class="playerpos">'+String(p[1]||"—")+' · '+String(p[2]||"—")+' лет</div><div style="font-size:10px;font-weight:900;color:'+color+';margin-top:5px">'+rarity+'</div></div><div class="rating" style="color:'+color+'">'+String(p[3]||0)+'</div></div><button class="btn secondary full" style="margin-top:10px" onclick="sellSquadPlayer('+x.i+')">Продать за '+fmt(getPlayerSellPrice(p))+' ₽</button></div>');
  }
+ list.innerHTML=fragment.join("")||'<div class="empty">В этой категории пока нет футболистов</div>';
+ if(visible.length>squadVisibleCount)list.innerHTML+='<button class="btn secondary full" style="margin-top:12px" onclick="showMoreSquadPlayers()">Показать ещё · '+(visible.length-squadVisibleCount)+'</button>';
 }
 function renderPlayerCard(p,i,market=false){
  const r=rarityInfo(p[3]),salary=2200+Number(p[3])*65,contract=Number(p[5]??36);
