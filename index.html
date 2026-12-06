@@ -507,6 +507,33 @@ select{font:inherit}
 @keyframes eliteGlow{0%,100%{box-shadow:0 0 8px rgba(216,93,120,.2),inset 0 0 15px rgba(216,93,120,.05)}50%{box-shadow:0 0 28px rgba(216,93,120,.6),inset 0 0 24px rgba(216,93,120,.16)}}
 @keyframes iconPulse{0%,100%{box-shadow:0 0 10px rgba(209,139,84,.35),0 0 22px rgba(209,139,84,.15),inset 0 0 18px rgba(255,204,130,.08)}50%{box-shadow:0 0 24px rgba(209,139,84,.8),0 0 55px rgba(209,139,84,.38),inset 0 0 30px rgba(255,204,130,.2)}}
 
+/* ===== UNIFIED RARITY GLOW SYSTEM ===== */
+.player-common,.player-uncommon,.player-rare,.player-epic,
+.player-legendary,.player-elite,.player-icon {
+  position: relative;
+  animation-duration: 4.8s !important;
+  animation-timing-function: ease-in-out !important;
+  animation-iteration-count: infinite !important;
+}
+.player-common { --rarity-rgb:130,150,168; animation-name: glowCommon !important; }
+.player-uncommon { --rarity-rgb:57,189,170; animation-name: glowUncommon !important; }
+.player-rare { --rarity-rgb:57,121,201; animation-name: glowRare !important; }
+.player-epic { --rarity-rgb:128,97,201; animation-name: glowEpic !important; }
+.player-legendary { --rarity-rgb:229,214,160; animation-name: glowLegendary !important; }
+.player-elite { --rarity-rgb:216,93,120; animation-name: glowElite !important; }
+.player-icon { --rarity-rgb:209,139,84; animation-name: glowIcon !important; }
+@keyframes glowCommon { 0%,100% { box-shadow:0 0 3px rgba(130,150,168,.10),inset 0 0 8px rgba(130,150,168,.025); } 50% { box-shadow:0 0 13px rgba(130,150,168,.28),inset 0 0 18px rgba(130,150,168,.08); } }
+@keyframes glowUncommon { 0%,100% { box-shadow:0 0 4px rgba(57,189,170,.12),inset 0 0 8px rgba(57,189,170,.03); } 50% { box-shadow:0 0 16px rgba(57,189,170,.34),inset 0 0 20px rgba(57,189,170,.10); } }
+@keyframes glowRare { 0%,100% { box-shadow:0 0 4px rgba(57,121,201,.13),inset 0 0 8px rgba(57,121,201,.03); } 50% { box-shadow:0 0 18px rgba(57,121,201,.38),inset 0 0 20px rgba(57,121,201,.11); } }
+@keyframes glowEpic { 0%,100% { box-shadow:0 0 5px rgba(128,97,201,.16),inset 0 0 9px rgba(128,97,201,.04); } 50% { box-shadow:0 0 21px rgba(128,97,201,.46),inset 0 0 23px rgba(128,97,201,.13); } }
+@keyframes glowLegendary { 0%,100% { box-shadow:0 0 6px rgba(229,214,160,.18),inset 0 0 10px rgba(229,214,160,.04); } 50% { box-shadow:0 0 23px rgba(229,214,160,.48),inset 0 0 25px rgba(229,214,160,.14); } }
+@keyframes glowElite { 0%,100% { box-shadow:0 0 6px rgba(216,93,120,.18),inset 0 0 10px rgba(216,93,120,.04); } 50% { box-shadow:0 0 25px rgba(216,93,120,.52),inset 0 0 26px rgba(216,93,120,.15); } }
+@keyframes glowIcon { 0%,100% { box-shadow:0 0 9px rgba(209,139,84,.22),0 0 20px rgba(209,139,84,.08),inset 0 0 14px rgba(255,204,130,.05); } 50% { box-shadow:0 0 25px rgba(209,139,84,.62),0 0 48px rgba(209,139,84,.24),inset 0 0 28px rgba(255,204,130,.16); } }
+@media(prefers-reduced-motion:reduce) {
+ .player-common,.player-uncommon,.player-rare,.player-epic,.player-legendary,.player-elite,.player-icon { animation:none !important; }
+}
+
+
 
 /* ===== CLUB LEGACY ICON REVEAL V2 ===== */
 
@@ -1379,7 +1406,7 @@ function renewPlayerContract(index){
 }
 
 
-function rarityInfo(power){const r=rarityOf(Number(power));return {name:r,color:rarityColors[r],className:r==="ICON"?"player-icon":r==="ELITE"?"player-elite":r==="LEGENDARY"?"player-legendary":""};}
+function rarityInfo(power){const r=rarityOf(Number(power));return {name:r,color:rarityColors[r],className:"player-"+r.toLowerCase()};}
 
 let selectedRarityFilter="ALL";
 let squadVisibleCount=8;
